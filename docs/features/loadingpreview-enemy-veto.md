@@ -7,6 +7,12 @@
 ## Baseline (step 0)
 - Enemy selection per level is random and decided by the host; players have no say (owner's description; see the
   baseline in feature A, and [docs/entities.md](../entities.md) for the 30 monsters and danger levels 1-3).
+- **Pool sizes (wiki, v0.5.0, checked 2026-12-18):** 5 normal levels (Headman Manor, McJannek Station, Swiftbroom
+  Academy, Museum of Human Art, Sunstone Valley Resort) plus the non-selectable Service Station and Disposal Arena
+  ([Locations](https://repo-2025horror.fandom.com/wiki/Locations)); 30 monsters: 9 at danger level 1, 12 at level 2,
+  9 at level 3 ([Monsters](https://repo-2025horror.fandom.com/wiki/Monsters)). The veto bans a *monster*, never a
+  level, so the level count does not matter. Whether every level can spawn every monster is **[unverified]**: if a
+  level has a smaller own pool, the guard below matters more.
 - Mods that already change *which* enemies appear: Enemy_And_Valuable_Spawn_Manager (host disables enemies/levels),
   Index154-SpawnConfig (groups, weights). Both are host configuration, **not** a per-run squad vote. Searched
   Thunderstore names/descriptions only (2026-12-18); no per-player veto found.
@@ -28,6 +34,8 @@
 - **Design rules to prove in Core (owner's rule, 2026-12-18):** each player casts exactly 1 vote; exactly one vote is
   drawn, with equal probability per vote (P(monster) = its votes / all votes); the drawn monster is removed from that
   level's pool. Abstaining players and players without the mod add no vote; with no votes nothing is banned.
+  Guard (our proposal): a ban is skipped if it would leave fewer than `MinPoolPerDangerLevel` monsters (config, default 3)
+  in that danger level's pool on that level; this protects small or modded pools.
   *Our assumptions, not yet confirmed:* the game's enemy count and danger budget stay as vanilla, so a banned monster is
   replaced by another from the same danger level; a vote for a monster that could not have spawned on that level
   is still a valid vote (it just may change nothing).
