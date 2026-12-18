@@ -73,6 +73,22 @@ MediaWiki API works, e.g.
 (`action=query&list=allpages` lists every page). In sandboxed sessions the host may need to be on the network
 allowlist. The wiki is fan-maintained: treat numbers as approximate and note the game version when you rely on one.
 
+## 2b. Process: features and mechanics are not "code first"
+
+Read [docs/mod-development-process.md](docs/mod-development-process.md) before adding or changing a **mechanic, feature
+or whole mod**. Short version: baseline of the current game (version, loop, economy) -> one-page feature brief
+(intent, pillars, success criteria) -> fit/risk (netcode, REPOLib, conflicts) -> timeboxed greybox prototype with a
+go/change/kill gate -> tested Core logic -> Harmony integration -> playtests -> balance -> visual/audio polish last ->
+release -> watch game updates.
+
+Rules for agents:
+- For a new or changed mechanic, produce the feature brief (`/feature-brief <Mod> <idea>`) and show it to the user
+  **before** writing production code. Say which process step you are on.
+- Reviews D (in-game technical), E (playtest) and F (feel/audio) need a human with the game: list them as open, never
+  as done.
+- Sound, VFX and UI polish are planned in the brief but implemented after the mechanic works.
+- Bug fixes and config tweaks do not need the full path.
+
 ## 3. Repository map
 
 ```
@@ -80,6 +96,8 @@ mods/<Mod>/            BepInEx plugin: thin glue (Plugin.cs, Config/, Patches/) 
 mods/<Mod>.Core/       Pure logic, no game/Unity/BepInEx references (netstandard2.1)
 tests/<Mod>.Core.Tests xUnit tests for Core (net8.0)
 docs/architecture.md   Conventions, adding a mod, patching, testing, releasing  <- read before structural changes
+docs/mod-development-process.md  How to design/build/review/release a feature (steps, review matrix, brief template)
+docs/features/         One-page feature briefs (one file per feature)
 tools/check-versions.sh  Checks <Version> in .csproj == versionNumber in thunderstore.toml
 RepoMods.sln           Everything (needs game assemblies)
 RepoMods.Core.slnf     Game-independent subset: what CI builds and tests
@@ -148,7 +166,7 @@ Game code is not in the repo. To find a type/method to patch, open
   not `CLAUDE.md`.
 - `.claude/settings.json`: shared permissions and a SessionStart hook that installs the .NET 8 SDK in cloud sessions.
   Personal overrides go in `.claude/settings.local.json` (git-ignored).
-- `.claude/commands/`: `/new-mod <Name>` scaffolds a mod from the template, `/release <Mod> <version>` prepares a release.
+- `.claude/commands/`: `/feature-brief <Mod> <idea>` starts a feature (baseline + one-page brief), `/new-mod <Name>` scaffolds a mod from the template, `/release <Mod> <version>` prepares a release.
 
 ## 10. Known gotchas / learned the hard way
 
