@@ -115,9 +115,10 @@ dotnet build mods/<Mod>                                  # needs the game instal
 
 - Always name the solution/project: the root holds two solution files, so a bare `dotnet build` is ambiguous.
 - The SDK is pinned by `global.json` (.NET 8, roll-forward latest feature).
-- **Plugin projects (`mods/<Mod>/`) cannot be compiled in cloud/CI sandboxes**: they need the proprietary game
-  assemblies. Do not try to fix that by committing game DLLs. Verify plugin code by careful reading, and say plainly in
-  your report that it was not compiled or play-tested.
+- **Plugin projects (`mods/<Mod>/`) need game assemblies.** In cloud/CI sandboxes without the game, compile them with
+  `dotnet build RepoMods.sln --configuration Release -p:UseGameLibs=true` (stripped public reference package
+  `R.E.P.O.GameLibs.Steam`, see `docs/architecture.md`). Never commit game DLLs. A green compile is not a play-test:
+  say plainly in your report that the plugin was compiled only (against which GameLibs version) and not play-tested.
 - If a change touches only Core + tests, `dotnet test RepoMods.Core.slnf` is full verification.
 
 ## 5. Code conventions
@@ -147,7 +148,10 @@ For every new feature, decide and write down in that mod's README:
 ## 7. Finding things in the game code
 
 Game code is not in the repo. To find a type/method to patch, open
-`<game>/REPO_Data/Managed/Assembly-CSharp.dll` in ILSpy or dnSpy. After a game update check
+`<game>/REPO_Data/Managed/Assembly-CSharp.dll` in ILSpy or dnSpy. Without the game, the `R.E.P.O.GameLibs.Steam` package
+(`ref/netstandard2.1/Assembly-CSharp.dll`) still lists every type, field and method *name* (bodies are stripped), which is
+enough to check that a patch target exists. Write what you learn in your own words under `docs/game/`; do not commit
+decompiled code or the DLLs. After a game update check
 `BepInEx/LogOutput.log` for patch errors first. Local game path overrides go in the git-ignored
 `Directory.Repo.props` (template: `Directory.Repo.props.example`).
 
@@ -172,4 +176,7 @@ Game code is not in the repo. To find a type/method to patch, open
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
 
+- GameLibs restore fails with `NU1102 UnityEngine.Modules` -> that package lives on the BepInEx feed; `NuGet.Config`
+  source mapping must list it (it does). Do not widen the mapping to `*`.
 - Fandom pages return 403 to plain HTTP clients -> use the MediaWiki `api.php` (section 2).
+- The community modding wiki is https://repomods.com (VitePress). It needed to be added to the cloud network allowlist.

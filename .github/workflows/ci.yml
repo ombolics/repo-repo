@@ -28,3 +28,18 @@ jobs:
       # game assemblies (see docs/architecture.md, "CI and the game assemblies").
       - name: Test
         run: dotnet test RepoMods.Core.slnf --configuration Release
+
+  # Compile check for the plugin projects against the stripped public reference assemblies
+  # (R.E.P.O.GameLibs.Steam). Catches renamed/removed game members; it does NOT test behaviour, and the package can
+  # lag behind the newest game version (see docs/architecture.md).
+  plugins-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build plugin projects against GameLibs
+        run: dotnet build RepoMods.sln --configuration Release -p:UseGameLibs=true

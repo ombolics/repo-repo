@@ -17,14 +17,21 @@
     <BepInExPluginGuid>ombolics.ExampleMod</BepInExPluginGuid>
     <Description>Template mod for R.E.P.O. - copy it to start a new mod.</Description>
 
-    <!-- Linkoid.Repo.Plugin.Build: reference Assembly-CSharp, Photon, TextMeshPro and UnityEngine.* from the local game install. -->
-    <EnableGameReferences>true</EnableGameReferences>
+    <!--
+      Linkoid.Repo.Plugin.Build: reference Assembly-CSharp, Photon, TextMeshPro and UnityEngine.* from the local game install.
+      With -p:UseGameLibs=true (CI, cloud sessions) the stripped R.E.P.O.GameLibs.Steam package is used instead.
+    -->
+    <EnableGameReferences Condition="'$(UseGameLibs)' != 'true'">true</EnableGameReferences>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="BepInEx.Core" />
     <PackageReference Include="BepInEx.PluginInfoProps" />
     <PackageReference Include="Linkoid.Repo.Plugin.Build" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGameLibs)' == 'true'">
+    <PackageReference Include="R.E.P.O.GameLibs.Steam" PrivateAssets="all" Publicize="true" />
   </ItemGroup>
 
   <ItemGroup>
