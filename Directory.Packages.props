@@ -14,6 +14,12 @@
   <ItemGroup Label="REPO build tooling">
     <!-- Finds the local game install, references its assemblies, copies the plugin into BepInEx/plugins. -->
     <PackageVersion Include="Linkoid.Repo.Plugin.Build" Version="0.2.2" />
+    <!--
+      Stripped + publicised reference assemblies (no method bodies) so plugins compile without the game installed.
+      The package version equals the game version it was generated from; check nuget.org for the newest one.
+      Used only when building with -p:UseGameLibs=true (CI, cloud sessions). See docs/architecture.md.
+    -->
+    <PackageVersion Include="R.E.P.O.GameLibs.Steam" Version="0.4.4-ngd.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">

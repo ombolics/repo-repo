@@ -2,6 +2,8 @@
 [Bb]in/
 [Oo]bj/
 artifacts/
+# Without a game install, Linkoid.Repo.Plugin.Build deploys the built plugin here instead of BepInEx/plugins
+plugins/
 *.nupkg
 
 # IDEs / user files

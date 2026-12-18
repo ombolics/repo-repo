@@ -49,11 +49,13 @@
 
 ## Fit and risk (step 2)
 - **Authority:** host-only for the decision. Players need the mod to vote; the host must have it, clients without the
-  mod cannot vote and are simply not counted. Votes travel to the host over a custom Photon event/RPC **[unverified]**.
-- **Patch target:** the host's enemy-selection step (in `EnemyDirector`/`LevelGenerator`, names unverified). This is a
+  mod cannot vote and are simply not counted. Votes travel to the host with REPOLib's `NetworkedEvent` (`RaiseMasterClient`; works in singleplayer), which makes REPOLib
+  a hard dependency.
+- **Patch target:** `EnemyDirector.PickEnemies` (exists in game 0.4.4 with `enemiesDifficulty1/2/3`; behaviour and 0.5.0 still
+  unverified, see [docs/game](../game/level-loading-and-enemies.md)). This is a
   *behaviour* patch, much riskier than the read-only overlay: it must run after other spawn mods or cooperate with them.
 - **Where does the vote UI live?** Needs a moment before loading starts, most likely in the truck at the "start level"
-  step **[unverified]**; UI technique (IMGUI vs the game's own UI) is a prototype decision.
+  step **[unverified]**; UI technique (IMGUI, or MenuLib for game-styled menus) is a prototype decision.
 - **Known conflicts:** SpawnConfig, Spawn_Manager, any mod replacing enemy selection. Order of patches must be tested.
 - **Removal / save behaviour:** votes are per level and not saved; uninstalling leaves no state. Safe.
 - **Core fits well:** the vote -> weight -> selection maths is pure and unit-testable in `LoadingPreview.Core`

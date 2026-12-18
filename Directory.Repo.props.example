@@ -3,14 +3,29 @@
     Machine-specific game settings. Copy this file to "Directory.Repo.props" (git-ignored) and edit.
 
     You normally do NOT need this file: Linkoid.Repo.Plugin.Build finds the Steam install of R.E.P.O.
-    on its own. Create it only to override the game folder, or to test against a mod-manager profile
-    (r2modman / Gale) instead of the plain game folder.
+    on its own. Create it only to override the game folder, or to deploy into / launch with a mod-manager profile
+    (r2modman / Gale) so you can test with your usual mod set.
+
+    The SDK uses the first Directory.Repo.props found at or above the project, so one copy in the folder that holds all
+    your mod projects serves every project below it. Keep it OUT of the repo: paths contain your user name.
+    (Layout from the community guide: https://repomods.com/harmonyx.html)
   -->
   <PropertyGroup>
-    <!-- Game install folder (the one containing REPO.exe). -->
+    <!-- Game install folder (the one containing REPO.exe). Linux: /path/to/steamapps/common/REPO/ -->
     <GameDirectory>C:\Program Files (x86)\Steam\steamapps\common\REPO\</GameDirectory>
 
-    <!-- Optional: use a mod-manager profile's BepInEx folder instead of the game's own. -->
-    <!-- <BepInExDirectory>$(AppData)\com.kesomannen.gale\repo\profiles\Default\BepInEx</BepInExDirectory> -->
+    <!-- Optional: a dedicated development profile in your mod manager (create it there first). -->
+    <!-- <ProfileName>Default</ProfileName> -->
+
+    <!-- Optional: deploy into that profile's BepInEx folder instead of the game's own. Pick ONE for your manager/OS.
+         Gale, Windows:   $(AppData)\com.kesomannen.gale\repo\profiles\$(ProfileName)\BepInEx
+         Gale, Linux:     $(HOME)/.local/share/com.kesomannen.gale/repo/profiles/$(ProfileName)/BepInEx
+         r2modman, Win:   $(AppData)\r2modmanPlus-local\REPO\profiles\$(ProfileName)\BepInEx
+         r2modman, Linux: $(HOME)/.config/r2modmanPlus-local/REPO/profiles/$(ProfileName)/BepInEx -->
+    <!-- <BepInExDirectory>$(AppData)\com.kesomannen.gale\repo\profiles\$(ProfileName)\BepInEx</BepInExDirectory> -->
+
+    <!-- Optional: <StartArguments> lets "dotnet run" launch the game with BepInEx loaded through your mod manager.
+         Copy the exact value from the community guide (section "Adding a Directory.Repo.props File"):
+         https://repomods.com/harmonyx.html  (it differs per manager and OS, and for Gale needs a profile argument). -->
   </PropertyGroup>
 </Project>

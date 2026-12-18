@@ -53,8 +53,9 @@
   **[unverified]**. Proposed: everyone with the mod sees the overlay; the host broadcasts the data (custom Photon
   event/RPC); a client without the mod sees nothing; a mod client under a vanilla host degrades to level only (if the
   level is synced) or shows nothing. Needs a decision before prototype 2.
-- **Patch targets (all [unverified], names from memory):** the level-change path in `RunManager`, the loading UI/graphics
-  component, and where `LevelGenerator`/`EnemyDirector` pick enemies. Postfix only, read-only, so the mod cannot alter
+- **Patch targets (names confirmed to exist in game 0.4.4, behaviour and 0.5.0 unverified):** `RunManager.ChangeLevel`,
+  `LoadingUI` (already has level number/name texts and a level animation with a completion RPC), `LevelGenerator.Generate`,
+  `EnemyDirector.PickEnemies`. See [docs/game](../game/level-loading-and-enemies.md). Postfix only, read-only, so the mod cannot alter
   generation or desync it.
 - **Biggest technical risk:** *when* the enemy list exists. If enemies are only chosen after the loading screen is gone
   (or on the host only), the feature shrinks to "level only" or needs a second source. Room layout is very likely generated
