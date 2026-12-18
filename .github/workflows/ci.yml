@@ -21,6 +21,9 @@ jobs:
       - name: Check mod versions are in sync
         run: tools/check-versions.sh
 
+      - name: Check formatting (.editorconfig)
+        run: dotnet format RepoMods.Core.slnf --verify-no-changes
+
       # Only the game-independent projects are built here: the plugin projects need the proprietary
       # game assemblies (see docs/architecture.md, "CI and the game assemblies").
       - name: Test
