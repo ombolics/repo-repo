@@ -19,3 +19,7 @@ Directory.Repo.targets
 # Test / coverage output
 TestResults/
 coverage*/
+
+# Claude Code personal files
+.claude/settings.local.json
+CLAUDE.local.md

@@ -36,3 +36,8 @@ If the game is not found automatically, copy `Directory.Repo.props.example` to `
 1. Decisions go in `*.Core` (tested). Game interaction goes in the plugin project (thin, defensive).
 2. Package versions live only in `Directory.Packages.props`. A mod's version lives in its `.csproj` (and `thunderstore.toml`, checked by CI).
 3. Never commit game assemblies or `Directory.Repo.props`.
+
+## Working with AI coding agents
+
+[AGENTS.md](AGENTS.md) holds the instructions for agentic coding tools (game background, wiki links, commands, conventions);
+`CLAUDE.md` imports it for Claude Code, and `.claude/` contains shared settings and slash commands (`/new-mod`, `/release`).

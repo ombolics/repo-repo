@@ -1,0 +1,157 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code, and any tool that reads `AGENTS.md`) working in this repository.
+Humans: this is also a good short orientation. Details live in [README.md](README.md) and
+[docs/architecture.md](docs/architecture.md); do not duplicate them here, link to them.
+
+> **How to grow this file:** when you learn something that would have saved you time (a gotcha, a command that
+> works, a convention the user corrected), add it to the right section below. Keep entries short and factual.
+> Put things that are *only* about one mod into that mod's own `README.md`/notes, not here.
+
+## 1. What this repo is
+
+A monorepo of mods for the game **R.E.P.O.** (BepInEx 5 / HarmonyX / Unity Mono), published on Thunderstore.
+Owner/author namespace: `ombolics`. Language: C#. Conversation with the owner may be in Hungarian; code, comments,
+commit messages and docs are in English.
+
+## 2. About the game (R.E.P.O.)
+
+*Facts below come from the community wiki and Steam; they change with game updates. When a detail matters
+for a patch, verify it against the current game assemblies (section 7), not this section.*
+
+- **What it is:** an online co-op horror game with physics, proximity voice chat and monsters. Up to 6 players
+  (the wiki says "you and up to 5 other players") enter dangerous locations and use a physics-based grab beam to
+  carry **valuables** out. Similar in spirit to Lethal Company and Content Warning.
+- **Developer / engine / release:** [semiwork](https://semiwork.se/) (Sweden), Unity, Steam release 2025-02-26
+  ([Steam app 3241660](https://store.steampowered.com/app/3241660/REPO/)). It is still updated, so game
+  internals shift between versions.
+- **Name & setting:** *Retrieve, Extract, and Profit Operation*. Players are **Semibots** (robot repossession agents)
+  working for the **Taxman** / Aratal Automations.
+- **Core loop:** truck drops the team at a **location** -> find valuables -> carry them to the
+  **Extraction Point(s)** until the level's value quota is met (all extraction points must be closed to finish) ->
+  go to the **Service Station** (shop) and spend the money on items and upgrades -> next level. If every player dies
+  the run ends in the **Disposal Arena**.
+- **Locations:** five normal levels (Headman Manor, McJannek Station, Swiftbroom Academy, Museum of Human Art,
+  Sunstone Valley Resort), plus the special Service Station (shop, no monsters) and Disposal Arena. Valuables are
+  specific to the location they spawn in.
+- **Valuables:** value types range from "Very Cheap" ($250-500) up to "Expensive++" ($45k-50k) and have size types
+  that decide where and how many spawn. They break when handled roughly, which lowers their value.
+- **Monsters (enemies):** about 30 types, grouped into danger levels 1-3 that control how many spawn per level.
+  Each has a weight class (very light ... very heavy) and can be stunned by grabbing once enough strength upgrades
+  are bought.
+- **Upgrades & items:** upgrade boxes (colour-coded: Grab, Movement, Stamina, Health, Misc) raise Semibot stats
+  (base health 100, stamina 40); items include weapons, health packs, grenades/mines, extra C.A.R.T. carts and
+  Energy Crystals that refill the truck's energy. Prices scale with level and with how many you already own.
+- **Networking:** built on Photon PUN. A mod feature is either host-only or needed on every client; decide and
+  document that for every feature (see section 6).
+
+### Where to read more
+
+| Topic | Link |
+|---|---|
+| Wiki home (community, Fandom) | https://repo-2025horror.fandom.com/wiki/Repo_Wiki |
+| Game overview | https://repo-2025horror.fandom.com/wiki/R.E.P.O. |
+| Monsters | https://repo-2025horror.fandom.com/wiki/Monsters |
+| Valuables | https://repo-2025horror.fandom.com/wiki/Valuables |
+| Locations | https://repo-2025horror.fandom.com/wiki/Locations |
+| Extraction Point | https://repo-2025horror.fandom.com/wiki/Extraction_Point |
+| Service Station (shop) | https://repo-2025horror.fandom.com/wiki/Shop |
+| Purchased items | https://repo-2025horror.fandom.com/wiki/Purchased_Items |
+| Upgrades | https://repo-2025horror.fandom.com/wiki/Upgrades |
+| Player (Semibot) | https://repo-2025horror.fandom.com/wiki/Semibot_(Player) |
+| Lore | https://repo-2025horror.fandom.com/wiki/Lore |
+| Update / version history | https://repo-2025horror.fandom.com/wiki/Updates |
+| Chat commands, settings, tutorial | https://repo-2025horror.fandom.com/wiki/Chat_Commands , `/wiki/Settings` , `/wiki/Tutorial` |
+| Mod ecosystem (Thunderstore, R.E.P.O. community) | https://thunderstore.io/c/repo/ |
+| REPOLib (items/enemies/levels helper library) | https://github.com/ZehsTeam/REPOLib |
+| BepInEx docs | https://docs.bepinex.dev/ |
+| HarmonyX / Harmony patching | https://harmony.pardeike.net/articles/intro.html |
+
+**Fetching the wiki from an agent:** plain page requests to Fandom return HTTP 403 (bot protection), but the
+MediaWiki API works, e.g.
+`curl -sL "https://repo-2025horror.fandom.com/api.php?action=parse&prop=wikitext&redirects=1&format=json&page=Monsters"`
+(`action=query&list=allpages` lists every page). In sandboxed sessions the host may need to be on the network
+allowlist. The wiki is fan-maintained: treat numbers as approximate and note the game version when you rely on one.
+
+## 3. Repository map
+
+```
+mods/<Mod>/            BepInEx plugin: thin glue (Plugin.cs, Config/, Patches/) + Thunderstore files
+mods/<Mod>.Core/       Pure logic, no game/Unity/BepInEx references (netstandard2.1)
+tests/<Mod>.Core.Tests xUnit tests for Core (net8.0)
+docs/architecture.md   Conventions, adding a mod, patching, testing, releasing  <- read before structural changes
+tools/check-versions.sh  Checks <Version> in .csproj == versionNumber in thunderstore.toml
+RepoMods.sln           Everything (needs game assemblies)
+RepoMods.Core.slnf     Game-independent subset: what CI builds and tests
+```
+
+`ExampleMod` is the template for new mods. `.claude/commands/new-mod.md` automates copying it.
+
+## 4. Commands
+
+```sh
+dotnet test RepoMods.Core.slnf --configuration Release   # the check that must pass; works anywhere, no game needed
+tools/check-versions.sh                                  # version sync check (CI runs it too)
+dotnet build mods/<Mod>                                  # needs the game installed; copies plugin into BepInEx/plugins
+```
+
+- Always name the solution/project: the root holds two solution files, so a bare `dotnet build` is ambiguous.
+- The SDK is pinned by `global.json` (.NET 8, roll-forward latest feature).
+- **Plugin projects (`mods/<Mod>/`) cannot be compiled in cloud/CI sandboxes**: they need the proprietary game
+  assemblies. Do not try to fix that by committing game DLLs. Verify plugin code by careful reading, and say plainly in
+  your report that it was not compiled or play-tested.
+- If a change touches only Core + tests, `dotnet test RepoMods.Core.slnf` is full verification.
+
+## 5. Code conventions
+
+- **Decisions in `*.Core`, game interaction in the plugin.** A Harmony patch reads game state, asks Core what to do,
+  applies the answer. If a patch grows testable `if` logic, move it to Core and pass plain values, not game types.
+- Every new Core behaviour gets xUnit tests; test names read as sentences (`Scale_clamps_the_multiplier...`).
+- Patches: one patched type per file named `<Target>Patch`, prefer `Postfix`, use `nameof(...)` and typed
+  `[HarmonyPatch(typeof(...))]`, always honour the `Enabled` config, never let an exception escape into the game loop
+  (catch at the patch boundary, log once).
+- Config: all BepInEx entries in one `ModConfig` class per mod; **config keys and the plugin GUID are stable after
+  release** (they identify the config file). Never rename them without a migration.
+- Package versions live only in `Directory.Packages.props` (central package management). Do not put `Version=` on
+  a `PackageReference`.
+- Mod version lives in the mod's `.csproj` `<Version>` **and** `thunderstore.toml` `versionNumber`; keep equal.
+- Formatting follows `.editorconfig` (nullable enabled, file-scoped namespaces). Avoid a global "Utils" class.
+- Keep comments for the *why*. Don't add dependencies without a reason; REPOLib only for mods that add content.
+
+## 6. Mod design checklist (game-specific)
+
+For every new feature, decide and write down in that mod's README:
+1. **Host-only or every client?** (Photon PUN: state authority is the host/master client.)
+2. **Does it affect a save/run in a way that breaks when the mod is removed?**
+3. **Which game version did you verify against?** Game updates rename things; typed patches turn that into build errors.
+4. Player-facing README text describes behaviour, not implementation (it is the Thunderstore page).
+
+## 7. Finding things in the game code
+
+Game code is not in the repo. To find a type/method to patch, open
+`<game>/REPO_Data/Managed/Assembly-CSharp.dll` in ILSpy or dnSpy. After a game update check
+`BepInEx/LogOutput.log` for patch errors first. Local game path overrides go in the git-ignored
+`Directory.Repo.props` (template: `Directory.Repo.props.example`).
+
+## 8. Git, PRs and releases
+
+- Develop on the branch the session/user names; open PRs as drafts. Never force-push someone else's branch.
+- Commit messages: short imperative subject, body explains *why*. One logical change per commit.
+- Never commit: game assemblies, `Directory.Repo.props`, `bin/`/`obj/`/`artifacts/`, secrets or Thunderstore tokens.
+- Release flow (also `.claude/commands/release.md`): update `CHANGELOG.md` -> bump version in `.csproj` and
+  `thunderstore.toml` -> Release build -> `tcli build` -> publish -> tag `<Mod>-v<version>`.
+  **Publishing and tagging are outward-facing: only do them when the user explicitly asks.**
+
+## 9. Agent tooling in this repo
+
+- `CLAUDE.md` imports this file, so Claude Code and other agents share one source of truth. Edit `AGENTS.md`,
+  not `CLAUDE.md`.
+- `.claude/settings.json`: shared permissions and a SessionStart hook that installs the .NET 8 SDK in cloud sessions.
+  Personal overrides go in `.claude/settings.local.json` (git-ignored).
+- `.claude/commands/`: `/new-mod <Name>` scaffolds a mod from the template, `/release <Mod> <version>` prepares a release.
+
+## 10. Known gotchas / learned the hard way
+
+_(Add entries here, newest first. Format: what happened -> what to do instead.)_
+
+- Fandom pages return 403 to plain HTTP clients -> use the MediaWiki `api.php` (section 2).
