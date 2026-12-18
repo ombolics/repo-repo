@@ -49,15 +49,15 @@ valuable, add a private "GameLibs" package (stripped/publicized reference assemb
 
 ## Adding a new mod
 
-1. Copy `mods/ExampleMod` and `mods/ExampleMod.Core` to `mods/<NewMod>` and `mods/<NewMod>.Core`; copy
-   `tests/ExampleMod.Core.Tests` to `tests/<NewMod>.Core.Tests`.
-2. Rename the `.csproj` files, namespaces, and the `ProjectReference` paths.
-3. In `<NewMod>.csproj` set `AssemblyName`, `RootNamespace`, `Product`, `Version`, `Description`, `BepInExPluginGuid`
-   (`<author>.<ModName>`; never change it after release - it identifies the plugin and its config file).
-4. Update `thunderstore.toml` (`name`, `versionNumber`, `[[build.copy]]` DLL names), `README.md`, `CHANGELOG.md`, `icon.png`.
-5. Add the projects to the solution: `dotnet sln add --solution-folder mods <path>.csproj`
-   (use `--solution-folder tests` for tests), and add the new Core + test projects to `RepoMods.Core.slnf` (the solution filter CI runs).
-6. Delete the example logic (`ValueScaler`) once the new mod has its own.
+```sh
+tools/new-mod.sh <ModName> [--author <ThunderstoreTeam>]   # e.g. tools/new-mod.sh VoiceSwap
+```
+
+It copies the three ExampleMod projects, renames files/namespaces/GUID/`thunderstore.toml`, replaces `ValueScaler`
+with a stub (`ModRules`) and registers everything in `RepoMods.sln` and `RepoMods.Core.slnf`. Needs bash, perl and the dotnet SDK.
+Afterwards: fill in `README.md`, `CHANGELOG.md`, the TODO descriptions in the `.csproj` / `thunderstore.toml`, replace `icon.png`
+(256x256), then run `dotnet test RepoMods.Core.slnf` and `tools/check-versions.sh`.
+The plugin GUID (`<author>.<ModName>`) must never change after release - it identifies the plugin and its config file.
 
 ## Writing a patch
 
