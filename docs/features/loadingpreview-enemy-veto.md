@@ -12,24 +12,28 @@
   Thunderstore names/descriptions only (2026-12-18); no per-player veto found.
 
 ## Intent (step 1)
-- **Pitch:** before the truck starts loading, every player vetoes one monster they do not want to meet. The host turns
-  the vetoes into a probability shift (not a hard ban), picks the enemy set from the shifted distribution, and only then
-  does loading and the overlay animation begin, so the preview shows the real result.
+- **Pitch:** before the truck starts loading, every player votes for one monster they do not want to meet. The host
+  draws one vote at random (every vote has the same chance, so a monster with more votes is more likely to win); the
+  monster on the winning vote is **banned for that level**. Only then do loading and the overlay animation begin, so the
+  preview shows the real result. Example: 3 players, 3 different votes -> each monster has a 1/3 chance to be the banned one.
 - **Target aesthetic (MDA):** fellowship and expression (a squad ritual: "who is scared of what?"), plus tension from a
   hand-made danger. **Risk:** a player who vetoes their nightmare monster removes the thing that scares them most and
   can make runs easier or safer; repeated vetoing of the same monster can flatten variety.
 - **Problem in the baseline:** a squad that hates one specific monster (or a mixed-experience squad) has no way to
   shape the run except by host config files.
 - **Pillars served:** (2) Squad first: a decision made together; (3) Play nicely: optional, host-controlled, vanilla
-  when off. **Pillar 1 risk:** keep the tension, so a veto lowers a weight, it never empties the level of danger.
-- **Non-goals (v1):** hard-banning monsters; changing the total threat budget; letting players pick monsters they *want*;
+  when off. **Pillar 1 risk:** keep the tension: at most one monster is banned per level, so the level is never emptied of danger.
+- **Non-goals (v1):** banning more than one monster per level; changing the total threat budget; letting players pick monsters they *want*;
   voting on the level itself (open question); voting during a level.
-- **Design rules to prove in Core (our proposal):** each player has exactly 1 veto; a veto multiplies that monster's
-  weight by a factor `f` (0 < f < 1, config, clamped); several vetoes compound; the number of enemies and their danger
-  budget stay what the game would have spawned; the pool is never reduced below what the level needs.
+- **Design rules to prove in Core (owner's rule, 2026-12-18):** each player casts exactly 1 vote; exactly one vote is
+  drawn, with equal probability per vote (P(monster) = its votes / all votes); the drawn monster is removed from that
+  level's pool. Abstaining players and players without the mod add no vote; with no votes nothing is banned.
+  *Our assumptions, not yet confirmed:* the game's enemy count and danger budget stay as vanilla, so a banned monster is
+  replaced by another from the same danger level; a vote for a monster that could not have spawned on that level
+  is still a valid vote (it just may change nothing).
 - **Success criteria (falsifiable in a playtest):**
-  1. Vetoed monsters appear measurably less often than unvetoed ones over at least 30 simulated or real levels
-     (Core simulation + in-game log), and still appear sometimes (never zero unless config sets it).
+  1. Over many simulated draws the banned monster matches the vote shares (Core test), exactly one monster is banned
+     per level, and in at least 10 real levels the banned monster never spawned (in-game log).
   2. In at least 4 of 5 squad sessions the squad discusses the votes aloud before starting.
   3. Squads rate runs "still tense" at the same level as a vanilla control run (at least 4 of 5).
   4. No desync: all clients see the same enemy set in the multiplayer matrix (Review D).
@@ -45,7 +49,7 @@
 - **Known conflicts:** SpawnConfig, Spawn_Manager, any mod replacing enemy selection. Order of patches must be tested.
 - **Removal / save behaviour:** votes are per level and not saved; uninstalling leaves no state. Safe.
 - **Core fits well:** the vote -> weight -> selection maths is pure and unit-testable in `LoadingPreview.Core`
-  (invariants: weights stay in range, totals preserved, deterministic with a seed). Numbers go in config.
+  (invariants: exactly one monster banned or none, probability equals vote share, deterministic with a seed). Numbers go in config.
 - **Biggest unknowns -> prototype questions:**
   1. Can the host's enemy pick be influenced with a postfix/prefix without breaking the danger budget or other mods?
   2. Is there a usable moment and UI hook to collect votes before loading starts?
