@@ -1,0 +1,44 @@
+using BepInEx;
+using BepInEx.Logging;
+using ExampleMod.Config;
+using ExampleMod.Core;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ExampleMod;
+
+/// <summary>
+/// Composition root of the mod. Keep this class boring: wire things together, nothing else.
+/// Game behaviour lives in <c>Patches/</c>, decisions live in <c>ExampleMod.Core</c>.
+/// </summary>
+[BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+public sealed class Plugin : BaseUnityPlugin
+{
+    private Harmony? _harmony;
+
+    internal static ManualLogSource Log { get; private set; } = null!;
+
+    internal static ModConfig Settings { get; private set; } = null!;
+
+    private void Awake()
+    {
+        Log = Logger;
+
+        // Keep the plugin object alive when the game swaps scenes (common safeguard in Unity BepInEx mods).
+        gameObject.transform.parent = null;
+        gameObject.hideFlags = HideFlags.HideAndDontSave;
+
+        Settings = new ModConfig(Config);
+
+        _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
+        _harmony.PatchAll(typeof(Plugin).Assembly);
+
+        Log.LogInfo($"{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION} loaded " +
+                    $"(enabled: {Settings.Enabled.Value}, example: 100 -> {ValueScaler.Scale(100, Settings.ValueMultiplier.Value)}).");
+    }
+
+    private void OnDestroy()
+    {
+        _harmony?.UnpatchSelf();
+    }
+}

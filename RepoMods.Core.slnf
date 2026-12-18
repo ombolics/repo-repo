@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "RepoMods.sln",
+    "projects": [
+      "mods\\ExampleMod.Core\\ExampleMod.Core.csproj",
+      "tests\\ExampleMod.Core.Tests\\ExampleMod.Core.Tests.csproj"
+    ]
+  }
+}

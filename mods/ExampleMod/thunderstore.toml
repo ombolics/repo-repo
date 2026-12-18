@@ -1,0 +1,42 @@
+# Thunderstore CLI (tcli) package definition. Build the upload zip with:
+#   dotnet build -c Release mods/ExampleMod
+#   tcli build --config-path mods/ExampleMod/thunderstore.toml --package-version <x.y.z>
+# See docs/architecture.md ("Releasing") for the full flow.
+
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "ombolics"          # must equal the name of your Thunderstore team
+name = "ExampleMod"             # Thunderstore package name: letters, digits, underscores
+versionNumber = "0.1.0"         # keep equal to <Version> in ExampleMod.csproj (CI checks this)
+description = "Template mod for R.E.P.O. - copy it to start a new mod."   # max 250 characters
+websiteUrl = "https://github.com/ombolics/repo-repo"
+containsNsfwContent = false
+
+[package.dependencies]
+BepInEx-BepInExPack = "5.4.2305"
+
+[build]
+icon = "./icon.png"             # must be a 256x256 PNG
+readme = "./README.md"
+outdir = "../../artifacts/thunderstore"
+
+[[build.copy]]
+source = "./bin/Release/netstandard2.1/ExampleMod.dll"
+target = "plugins/"
+
+[[build.copy]]
+source = "./bin/Release/netstandard2.1/ExampleMod.Core.dll"
+target = "plugins/"
+
+[[build.copy]]
+source = "./CHANGELOG.md"
+target = "/"
+
+[publish]
+repository = "https://thunderstore.io"
+communities = ["repo"]
+
+[publish.categories]
+repo = ["mods"]

@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- Inherit the repo-wide settings from the root Directory.Build.props. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- R.E.P.O. is a Unity (Mono) game using BepInEx 5: plugins and their libraries target netstandard2.1. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+  </PropertyGroup>
+
+</Project>

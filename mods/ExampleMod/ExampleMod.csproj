@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The BepInEx plugin: a THIN glue layer (plugin entry point, config binding, Harmony patches).
+    Anything that can be decided without touching game objects belongs in ExampleMod.Core instead.
+  -->
+  <PropertyGroup>
+    <AssemblyName>ExampleMod</AssemblyName>
+    <RootNamespace>ExampleMod</RootNamespace>
+
+    <!--
+      Single source of truth for the plugin's identity. BepInEx.PluginInfoProps turns these into the
+      generated MyPluginInfo.PLUGIN_GUID / PLUGIN_NAME / PLUGIN_VERSION constants used by [BepInPlugin].
+    -->
+    <Product>Example Mod</Product>
+    <Version>0.1.0</Version>
+    <BepInExPluginGuid>ombolics.ExampleMod</BepInExPluginGuid>
+    <Description>Template mod for R.E.P.O. - copy it to start a new mod.</Description>
+
+    <!-- Linkoid.Repo.Plugin.Build: reference Assembly-CSharp, Photon, TextMeshPro and UnityEngine.* from the local game install. -->
+    <EnableGameReferences>true</EnableGameReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" />
+    <PackageReference Include="BepInEx.PluginInfoProps" />
+    <PackageReference Include="Linkoid.Repo.Plugin.Build" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ExampleMod.Core\ExampleMod.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Packaging definition only: README.md, CHANGELOG.md and icon.png are copied into the plugin folder automatically. -->
+    <None Update="thunderstore.toml" CopyToPluginOutputDirectory="Never" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,21 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+*.nupkg
+
+# IDEs / user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Local game paths: machine specific, never commit (copy Directory.Repo.props.example)
+Directory.Repo.props
+Directory.Repo.targets
+
+# Test / coverage output
+TestResults/
+coverage*/
