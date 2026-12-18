@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Machine-specific game settings. Copy this file to "Directory.Repo.props" (git-ignored) and edit.
+
+    You normally do NOT need this file: Linkoid.Repo.Plugin.Build finds the Steam install of R.E.P.O.
+    on its own. Create it only to override the game folder, or to test against a mod-manager profile
+    (r2modman / Gale) instead of the plain game folder.
+  -->
+  <PropertyGroup>
+    <!-- Game install folder (the one containing REPO.exe). -->
+    <GameDirectory>C:\Program Files (x86)\Steam\steamapps\common\REPO\</GameDirectory>
+
+    <!-- Optional: use a mod-manager profile's BepInEx folder instead of the game's own. -->
+    <!-- <BepInExDirectory>$(AppData)\com.kesomannen.gale\repo\profiles\Default\BepInEx</BepInExDirectory> -->
+  </PropertyGroup>
+</Project>

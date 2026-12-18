@@ -1,0 +1,25 @@
+<Project>
+
+  <!-- Central Package Management: every package version in the repo is pinned HERE and nowhere else. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="BepInEx">
+    <!-- 5.4.21 is the version REPOLib (the de-facto REPO library) is built against. -->
+    <PackageVersion Include="BepInEx.Core" Version="5.4.21" />
+    <PackageVersion Include="BepInEx.PluginInfoProps" Version="2.1.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="REPO build tooling">
+    <!-- Finds the local game install, references its assemblies, copies the plugin into BepInEx/plugins. -->
+    <PackageVersion Include="Linkoid.Repo.Plugin.Build" Version="0.2.2" />
+  </ItemGroup>
+
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+</Project>
