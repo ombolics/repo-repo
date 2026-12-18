@@ -1,0 +1,57 @@
+# Enemy veto vote before loading  (mod: LoadingPreview, game version: 0.5.0, status: idea)
+
+> Process step: 0-2 done at brief level. Reviews A and B open. Builds on
+> [loadingpreview-loading-overlay.md](loadingpreview-loading-overlay.md) (feature A, read-only overlay).
+> **[unverified]** = from memory/inference, check with ILSpy before relying on it.
+
+## Baseline (step 0)
+- Enemy selection per level is random and decided by the host; players have no say (owner's description; see the
+  baseline in feature A, and [docs/entities.md](../entities.md) for the 30 monsters and danger levels 1-3).
+- Mods that already change *which* enemies appear: Enemy_And_Valuable_Spawn_Manager (host disables enemies/levels),
+  Index154-SpawnConfig (groups, weights). Both are host configuration, **not** a per-run squad vote. Searched
+  Thunderstore names/descriptions only (2026-12-18); no per-player veto found.
+
+## Intent (step 1)
+- **Pitch:** before the truck starts loading, every player vetoes one monster they do not want to meet. The host turns
+  the vetoes into a probability shift (not a hard ban), picks the enemy set from the shifted distribution, and only then
+  does loading and the overlay animation begin, so the preview shows the real result.
+- **Target aesthetic (MDA):** fellowship and expression (a squad ritual: "who is scared of what?"), plus tension from a
+  hand-made danger. **Risk:** a player who vetoes their nightmare monster removes the thing that scares them most and
+  can make runs easier or safer; repeated vetoing of the same monster can flatten variety.
+- **Problem in the baseline:** a squad that hates one specific monster (or a mixed-experience squad) has no way to
+  shape the run except by host config files.
+- **Pillars served:** (2) Squad first: a decision made together; (3) Play nicely: optional, host-controlled, vanilla
+  when off. **Pillar 1 risk:** keep the tension, so a veto lowers a weight, it never empties the level of danger.
+- **Non-goals (v1):** hard-banning monsters; changing the total threat budget; letting players pick monsters they *want*;
+  voting on the level itself (open question); voting during a level.
+- **Design rules to prove in Core (our proposal):** each player has exactly 1 veto; a veto multiplies that monster's
+  weight by a factor `f` (0 < f < 1, config, clamped); several vetoes compound; the number of enemies and their danger
+  budget stay what the game would have spawned; the pool is never reduced below what the level needs.
+- **Success criteria (falsifiable in a playtest):**
+  1. Vetoed monsters appear measurably less often than unvetoed ones over at least 30 simulated or real levels
+     (Core simulation + in-game log), and still appear sometimes (never zero unless config sets it).
+  2. In at least 4 of 5 squad sessions the squad discusses the votes aloud before starting.
+  3. Squads rate runs "still tense" at the same level as a vanilla control run (at least 4 of 5).
+  4. No desync: all clients see the same enemy set in the multiplayer matrix (Review D).
+  5. With `Enabled = false` the game picks enemies exactly as vanilla.
+
+## Fit and risk (step 2)
+- **Authority:** host-only for the decision. Players need the mod to vote; the host must have it, clients without the
+  mod cannot vote and are simply not counted. Votes travel to the host over a custom Photon event/RPC **[unverified]**.
+- **Patch target:** the host's enemy-selection step (in `EnemyDirector`/`LevelGenerator`, names unverified). This is a
+  *behaviour* patch, much riskier than the read-only overlay: it must run after other spawn mods or cooperate with them.
+- **Where does the vote UI live?** Needs a moment before loading starts, most likely in the truck at the "start level"
+  step **[unverified]**; UI technique (IMGUI vs the game's own UI) is a prototype decision.
+- **Known conflicts:** SpawnConfig, Spawn_Manager, any mod replacing enemy selection. Order of patches must be tested.
+- **Removal / save behaviour:** votes are per level and not saved; uninstalling leaves no state. Safe.
+- **Core fits well:** the vote -> weight -> selection maths is pure and unit-testable in `LoadingPreview.Core`
+  (invariants: weights stay in range, totals preserved, deterministic with a seed). Numbers go in config.
+- **Biggest unknowns -> prototype questions:**
+  1. Can the host's enemy pick be influenced with a postfix/prefix without breaking the danger budget or other mods?
+  2. Is there a usable moment and UI hook to collect votes before loading starts?
+
+## Prototype (step 3)
+- Proposed after feature A's prototype answers where the enemy list is created. Decision (go | change | kill): _open_.
+
+## Playtests (step 6)
+_(none yet)_
