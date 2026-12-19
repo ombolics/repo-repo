@@ -142,8 +142,10 @@ dotnet build mods/<Mod>                                  # needs the game instal
 
 ## 6. Mod design checklist (game-specific)
 
-For every new feature, decide and write down in that mod's README:
-1. **Host-only or every client?** (Photon PUN: state authority is the host/master client.)
+For every new feature, decide and write down in that mod's README (green/yellow/red guide:
+[docs/game/modding-limits.md](docs/game/modding-limits.md)):
+1. **Host-only or every client?** (Photon PUN: state authority is the host/master client; each player owns their own
+   health and movement. Vanilla and modded players of the same game version can meet in public lobbies.)
 2. **Does it affect a save/run in a way that breaks when the mod is removed?**
 3. **Which game version did you verify against?** Game updates rename things; typed patches turn that into build errors.
 4. Player-facing README text describes behaviour, not implementation (it is the Thunderstore page).

@@ -1,8 +1,8 @@
 # Game knowledge base (our own words)
 
 How R.E.P.O. works inside, mapped from the decompiled game code so that a mod can be designed and patched without
-starting from zero. **Read [overview.md](overview.md) first**, then the subsystem you need, then
-[patching-cookbook.md](patching-cookbook.md) for where to hook.
+starting from zero. **Read [overview.md](overview.md) first**, [modding-limits.md](modding-limits.md) when scoping a new
+mod, then the subsystem you need, then [patching-cookbook.md](patching-cookbook.md) for where to hook.
 
 Current baseline: **game v0.5.4, Steam build 26893562**, mapped 2026-12-18 with ICSharpCode.Decompiler 11.3 (ILSpy).
 
@@ -18,6 +18,7 @@ Current baseline: **game v0.5.4, Steam build 26893562**, mapped 2026-12-18 with 
 | [stats-and-saves.md](stats-and-saves.md) | `StatsManager` dictionaries, host->client sync, save files and what survives mod removal |
 | [ui-and-debug.md](ui-and-debug.md) | HUD messages, menus, chat/TTS, input, audio, localization, debug commands |
 | [patching-cookbook.md](patching-cookbook.md) | Lifecycle hook table and recipes for common mod ideas |
+| [modding-limits.md](modding-limits.md) | What a mod can and cannot change: authority, matchmaking, asset-side numbers, patching and testing limits, green/yellow/red table |
 
 ## Rules for these notes
 
