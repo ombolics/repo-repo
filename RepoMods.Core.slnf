@@ -3,7 +3,11 @@
     "path": "RepoMods.sln",
     "projects": [
       "mods\\ExampleMod.Core\\ExampleMod.Core.csproj",
-      "tests\\ExampleMod.Core.Tests\\ExampleMod.Core.Tests.csproj"
+      "tests\\ExampleMod.Core.Tests\\ExampleMod.Core.Tests.csproj",
+      "mods\\VoiceSwap.Core\\VoiceSwap.Core.csproj",
+      "tests\\VoiceSwap.Core.Tests\\VoiceSwap.Core.Tests.csproj",
+      "mods\\Events.Core\\Events.Core.csproj",
+      "tests\\Events.Core.Tests\\Events.Core.Tests.csproj"
     ]
   }
 }
