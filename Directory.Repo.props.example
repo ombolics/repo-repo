@@ -2,9 +2,10 @@
   <!--
     Machine-specific game settings. Copy this file to "Directory.Repo.props" (git-ignored) and edit.
 
-    You normally do NOT need this file: Linkoid.Repo.Plugin.Build finds the Steam install of R.E.P.O.
-    on its own. Create it only to override the game folder, or to deploy into / launch with a mod-manager profile
-    (r2modman / Gale) so you can test with your usual mod set.
+    Linkoid.Repo.Plugin.Build finds R.E.P.O. on its own only through the Steam uninstall registry key or in the
+    default Steam library (C:\Program Files (x86)\Steam). If the game is in another Steam library (e.g. D:\SteamLibrary),
+    the build fails with CS0012 "MonoBehaviour ... not referenced": create this file and set GameDirectory.
+    Also create it to deploy into / launch with a mod-manager profile (r2modman / Gale) and test with your usual mod set.
 
     The SDK uses the first Directory.Repo.props found at or above the project, so one copy in the folder that holds all
     your mod projects serves every project below it. Keep it OUT of the repo: paths contain your user name.

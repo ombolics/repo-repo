@@ -13,7 +13,8 @@ game update (see [README.md](README.md) for how to regenerate the local source).
 | `PhotonUnityNetworking*.dll`, `PhotonRealtime`, `PhotonVoice*` | Photon PUN 2 + Voice (stock, open source). | use PUN docs |
 | `Facepunch.Steamworks`, `Sirenix.*` (Odin), `Unity.*` | Libraries. | no |
 
-Unity **2022.3.67f2**, Mono backend (so Harmony works), new Input System, URP-style render texture pipeline.
+Unity **6000.3.28f1** (Unity 6; from `Player.log` "Initialize engine version", build 26893562), Mono backend (so Harmony
+works), new Input System, URP-style render texture pipeline. Needs BepInExPack 5.4.2305 or newer: 5.4.21 loads nothing.
 
 Type-name prefixes give a good map of where things are (count of files in the export):
 `Enemy*` 146, `Item*` 91, `Menu*` 76, `Player*` 50, `Valuable*` 48, `Debug*` 34, `Semi*` 28 (shared UI/feel components),

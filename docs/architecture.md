@@ -38,7 +38,9 @@ Add more folders (`Features/`, `Network/`, `UI/`) only when a mod needs them. Av
 
 ### Game location and mod profiles
 
-Auto-detected from Steam. Override with a git-ignored `Directory.Repo.props` (see `Directory.Repo.props.example`);
+Auto-detected only in the default Steam library (or via the Steam uninstall registry key); a game in another Steam
+library is not found and the build fails with `CS0012 MonoBehaviour ... not referenced`. Set `GameDirectory` in a
+git-ignored `Directory.Repo.props` (see `Directory.Repo.props.example`);
 you can also point `BepInExDirectory` at a Gale/r2modman profile to test with your usual mod set.
 
 ### CI and the game assemblies

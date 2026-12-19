@@ -186,6 +186,14 @@ decompiled code or the DLLs. After a game update check
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
 
+- BepInEx 5.4.21 (BepInExPack 5.4.2100) on game v0.5.4 / Unity 6000.3 loaded nothing and did not even rewrite
+  `BepInEx/LogOutput.log` -> install BepInExPack 5.4.2305 or newer. If `LogOutput.log`'s timestamp does not change
+  after a launch, BepInEx did not run: check the pack version before debugging the mod.
+- `dotnet build mods/<Mod>` failed with `CS0012 MonoBehaviour ... not referenced` (and MSB3245 for `Assembly-CSharp`):
+  Linkoid finds the game only via the Steam uninstall registry key or the default Steam library, not a second library
+  such as `D:\SteamLibrary` -> set `GameDirectory` in `Directory.Repo.props` (or pass `-p:GameDirectory=<path>\`).
+- docs/game said Unity 2022.3.67, copied from a stale `LogOutput.log`; the game is Unity 6000.3.28 -> take the Unity
+  version from `Player.log` ("Initialize engine version") of a launch you just did.
 - dnSpy 6.1.8 `net-win64` zip is broken (deps.json lists files the zip lacks; console exe is GUI-subsystem) -> use the
   ILSpy-based `tools/decompile-game/decompile-game.ps1`.
 - Old `Player.log` showed `VERSION: v0.3.2` while the installed game was v0.5.4 -> logs can be stale; take the version
