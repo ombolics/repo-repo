@@ -98,7 +98,10 @@ tests/<Mod>.Core.Tests xUnit tests for Core (net8.0)
 docs/architecture.md   Conventions, adding a mod, patching, testing, releasing  <- read before structural changes
 docs/mod-development-process.md  How to design/build/review/release a feature (steps, review matrix, brief template)
 docs/features/         One-page feature briefs (one file per feature)
+docs/game/             Game knowledge base: how R.E.P.O. works inside, per subsystem  <- read before patching the game
 tools/check-versions.sh  Checks <Version> in .csproj == versionNumber in thunderstore.toml
+tools/decompile-game/  Regenerates the local, git-ignored .game-src/ (decompiled game code) for reading
+.game-src/             Local only, git-ignored: decompiled game code. Read it, never commit or quote it
 RepoMods.sln           Everything (needs game assemblies)
 RepoMods.Core.slnf     Game-independent subset: what CI builds and tests
 ```
@@ -139,16 +142,23 @@ dotnet build mods/<Mod>                                  # needs the game instal
 
 ## 6. Mod design checklist (game-specific)
 
-For every new feature, decide and write down in that mod's README:
-1. **Host-only or every client?** (Photon PUN: state authority is the host/master client.)
+For every new feature, decide and write down in that mod's README (green/yellow/red guide:
+[docs/game/modding-limits.md](docs/game/modding-limits.md)):
+1. **Host-only or every client?** (Photon PUN: state authority is the host/master client; each player owns their own
+   health and movement. Vanilla and modded players of the same game version can meet in public lobbies.)
 2. **Does it affect a save/run in a way that breaks when the mod is removed?**
 3. **Which game version did you verify against?** Game updates rename things; typed patches turn that into build errors.
 4. Player-facing README text describes behaviour, not implementation (it is the Thunderstore page).
 
 ## 7. Finding things in the game code
 
-Game code is not in the repo. To find a type/method to patch, open
-`<game>/REPO_Data/Managed/Assembly-CSharp.dll` in ILSpy or dnSpy. Without the game, the `R.E.P.O.GameLibs.Steam` package
+Start with the knowledge base [docs/game/README.md](docs/game/README.md): architecture, networking, levels, enemies,
+valuables, player, items, saves, UI and a patching cookbook, mapped from game v0.5.4. It says which methods to patch and
+who (host/client/owner) runs them.
+
+Game code is not in the repo. On a machine with the game, `tools/decompile-game/decompile-game.ps1 -GameDir <game>`
+decompiles it into the git-ignored `.game-src/` (one `.cs` per type, global namespace); grep there to verify a detail.
+Otherwise open `<game>/REPO_Data/Managed/Assembly-CSharp.dll` in ILSpy. Without the game, the `R.E.P.O.GameLibs.Steam` package
 (`ref/netstandard2.1/Assembly-CSharp.dll`) still lists every type, field and method *name* (bodies are stripped), which is
 enough to check that a patch target exists. Write what you learn in your own words under `docs/game/`; do not commit
 decompiled code or the DLLs. After a game update check
@@ -175,6 +185,13 @@ decompiled code or the DLLs. After a game update check
 ## 10. Known gotchas / learned the hard way
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
+
+- dnSpy 6.1.8 `net-win64` zip is broken (deps.json lists files the zip lacks; console exe is GUI-subsystem) -> use the
+  ILSpy-based `tools/decompile-game/decompile-game.ps1`.
+- Old `Player.log` showed `VERSION: v0.3.2` while the installed game was v0.5.4 -> logs can be stale; take the version
+  from the `Version - RELEASE` asset or the Steam build id (docs/game/README.md).
+- Enemy display names differ from code names (Apex Predator = `EnemyDuck`, Gambit = `EnemySpinny`, ...) -> use
+  the table in docs/game/enemies.md or `StreamingAssets/Localizations/Default/HUD.tsv`.
 
 - GameLibs restore fails with `NU1102 UnityEngine.Modules` -> that package lives on the BepInEx feed; `NuGet.Config`
   source mapping must list it (it does). Do not widen the mapping to `*`.

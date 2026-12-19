@@ -55,7 +55,7 @@
   level is synced) or shows nothing. Needs a decision before prototype 2.
 - **Patch targets (names confirmed to exist in game 0.4.4, behaviour and 0.5.0 unverified):** `RunManager.ChangeLevel`,
   `LoadingUI` (already has level number/name texts and a level animation with a completion RPC), `LevelGenerator.Generate`,
-  `EnemyDirector.PickEnemies`. See [docs/game](../game/level-loading-and-enemies.md). Postfix only, read-only, so the mod cannot alter
+  `EnemyDirector.PickEnemies`. See [docs/game](../game/run-and-levels.md). Postfix only, read-only, so the mod cannot alter
   generation or desync it.
 - **Biggest technical risk:** *when* the enemy list exists. If enemies are only chosen after the loading screen is gone
   (or on the host only), the feature shrinks to "level only" or needs a second source. Room layout is very likely generated

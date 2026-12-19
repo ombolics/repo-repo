@@ -36,4 +36,5 @@ Danger level (1-3) controls spawn amount per level. Wiki names are used as-is; v
 | 3 | Robe | |
 | 3 | Trudge | |
 
-Open points: exact spawn/prefab names in the game assemblies; whether more monsters were added after v0.5.0.
+Code/prefab names for every monster (verified against game v0.5.4): see [game/enemies.md](game/enemies.md). The v0.5.4
+localization lists exactly these 30; `EnemyVirus` exists in code but is unreleased.
