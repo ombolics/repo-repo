@@ -18,8 +18,10 @@ tools/                  Helper scripts
 
 ## Quick start
 
-Requirements: [.NET SDK 8](https://dotnet.microsoft.com/download) and R.E.P.O. installed (Steam) with BepInEx
-(install the `BepInEx-BepInExPack` through Gale / r2modman, then launch the game once).
+Requirements: [.NET SDK 8](https://dotnet.microsoft.com/download) (a .NET runtime alone is not enough) and R.E.P.O.
+installed (Steam) with BepInEx: `BepInEx-BepInExPack` **5.4.2305 or newer** (older packs do not load on the current
+Unity 6 game), installed through Gale / r2modman or unzipped into the game folder; then launch the game once.
+For packaging: `dotnet tool install -g tcli`.
 
 ```sh
 dotnet test RepoMods.Core.slnf    # logic tests only, no game needed
@@ -29,7 +31,8 @@ dotnet run --project mods/ExampleMod   # same, then starts the game
 
 (Always name the solution/project: the root holds two solution files, so a bare `dotnet build` is ambiguous.)
 
-If the game is not found automatically, copy `Directory.Repo.props.example` to `Directory.Repo.props` and set the path.
+If the game is not found automatically (for example it is in a second Steam library such as `D:\SteamLibrary`), copy
+`Directory.Repo.props.example` to `Directory.Repo.props` and set the path.
 
 ## Rules of thumb
 
