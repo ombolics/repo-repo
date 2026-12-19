@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DEVELOPMENT-ONLY plugin: never published to Thunderstore (it has no thunderstore.toml on purpose).
+    Build it next to the mod you are testing; see README.md.
+  -->
+  <PropertyGroup>
+    <AssemblyName>RepoDevTools</AssemblyName>
+    <RootNamespace>RepoDevTools</RootNamespace>
+
+    <Product>RepoDevTools</Product>
+    <Version>0.1.0</Version>
+    <BepInExPluginGuid>ombolics.RepoDevTools</BepInExPluginGuid>
+    <Description>Development-only helpers for R.E.P.O. modding: balance data dump and local debug console switch. Never publish.</Description>
+
+    <!-- Same game-reference switch as every mod: local game install by default, GameLibs with -p:UseGameLibs=true. -->
+    <EnableGameReferences Condition="'$(UseGameLibs)' != 'true'">true</EnableGameReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" />
+    <PackageReference Include="BepInEx.PluginInfoProps" />
+    <PackageReference Include="Linkoid.Repo.Plugin.Build" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGameLibs)' == 'true'">
+    <PackageReference Include="R.E.P.O.GameLibs.Steam" PrivateAssets="all" Publicize="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RepoDevTools.Core\RepoDevTools.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Pure logic of the dev tools: difficulty axis, which curve the game reads at which level, dump model and writers.
+    RULE: this project must never reference the game, Unity or BepInEx (keeps it unit-testable in CI).
+  -->
+  <PropertyGroup>
+    <RootNamespace>RepoDevTools.Core</RootNamespace>
+    <AssemblyName>RepoDevTools.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>
