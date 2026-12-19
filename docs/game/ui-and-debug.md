@@ -63,7 +63,10 @@
   Remote Config for the developers): `spawn`, `cash`, `upgrade`, `health`, `energy`, `godmode`, `revive`, `level`,
   `levelnum`, `module`, `startroom`, `noenemies`, `despawnenemies`, `enemyspawnclose`, `enemyspawnidle`, `noaggro`, `freecam`,
   `slow`, `fps`, `overlay`, `networkstats`, `networkthrottle`, `maxplayers`, `wip`, `cosmetic`, `resetmetaprogress`, ...
-  A **test-only** helper plugin could set that flag locally to reach them; never ship that in a released mod.
+  They run in the separate debug console (`DebugConsoleUI`, key backquote, gamepad Select; commands registered with the
+  default `debugOnly` only execute there, not in normal chat), and the console opens only while the flag is on. Remote Config
+  can reset the flag after startup. The dev-only [`mods/RepoDevTools`](../../mods/RepoDevTools/README.md) sets it locally
+  (config `UnlockDebugConsole`, off by default); never ship that in a released mod.
 - Other dev switches seen in code: `EnemyDirector.debugEnemy/debugNoVision/debugEasyGrab/...`, `ValuableDirector.valuableDebug`,
   `LevelGenerator.DebugModule/DebugAmount/DebugNoEnemy`, `RoundDirector.debugLowHaul`, `DebugComputerCheck` (editor),
   `GameManager.IsWIPActive(WIPTypes.Enemy/Level/Module/Valuable/Item/Cosmetic)` (prefer WIP content).

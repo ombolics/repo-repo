@@ -95,6 +95,7 @@ Rules for agents:
 mods/<Mod>/            BepInEx plugin: thin glue (Plugin.cs, Config/, Patches/) + Thunderstore files
 mods/<Mod>.Core/       Pure logic, no game/Unity/BepInEx references (netstandard2.1)
 tests/<Mod>.Core.Tests xUnit tests for Core (net8.0)
+mods/RepoDevTools/     Dev-only plugin, NEVER published: balance data dump (docs/game/balance-data.md), local debug console
 docs/architecture.md   Conventions, adding a mod, patching, testing, releasing  <- read before structural changes
 docs/mod-development-process.md  How to design/build/review/release a feature (steps, review matrix, brief template)
 docs/features/         One-page feature briefs (one file per feature)

@@ -19,6 +19,7 @@ Current baseline: **game v0.5.4, Steam build 26893562**, mapped 2026-12-18 with 
 | [ui-and-debug.md](ui-and-debug.md) | HUD messages, menus, chat/TTS, input, audio, localization, debug commands |
 | [patching-cookbook.md](patching-cookbook.md) | Lifecycle hook table and recipes for common mod ideas |
 | [modding-limits.md](modding-limits.md) | What a mod can and cannot change: authority, matchmaking, asset-side numbers, patching and testing limits, green/yellow/red table |
+| [balance-data.md](balance-data.md) | Asset-side tuning numbers (difficulty curves, pools, values): which curve the game reads at which level, how to dump them with `mods/RepoDevTools`, baseline |
 
 ## Rules for these notes
 

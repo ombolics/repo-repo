@@ -36,7 +36,8 @@ from how the game is built: who has authority, where the numbers live, how fast 
 The code says *which* AnimationCurve or preset is used; the *values* live in Unity assets: enemies per difficulty
 (`EnemyDirector.amountCurve*`), quota multiplier (`RoundDirector.haulGoalCurve*`), valuable amounts
 (`ValuableDirector.*MaxAmountCurve*`), item prices (`Value` presets), spawn/despawn times (prefab fields). They can be changed
-at runtime, but a baseline needs a dump from the running game (dev-only data-dump plugin, planned separately).
+at runtime, but a baseline needs a dump from the running game: the dev-only `mods/RepoDevTools` plugin writes one, see
+[balance-data.md](balance-data.md).
 **This is the biggest practical gap for balance mods.**
 
 ## 4. Patching limits
