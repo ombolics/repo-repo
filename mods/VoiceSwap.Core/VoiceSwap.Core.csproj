@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Pure logic of the mod. RULE: this project must never reference the game, Unity or BepInEx.
+    That is what keeps it unit-testable (and buildable in CI without a game install).
+  -->
+  <PropertyGroup>
+    <RootNamespace>VoiceSwap.Core</RootNamespace>
+    <AssemblyName>VoiceSwap.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>

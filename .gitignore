@@ -25,3 +25,6 @@ coverage*/
 # Claude Code personal files
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Local decompiled game code (tools/decompile-game): reference only, never commit
+.game-src/

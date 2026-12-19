@@ -87,6 +87,11 @@ Rules for agents:
 - Reviews D (in-game technical), E (playtest) and F (feel/audio) need a human with the game: list them as open, never
   as done.
 - Sound, VFX and UI polish are planned in the brief but implemented after the mechanic works.
+- **Every new mod or feature idea gets a GitHub issue** (labels `enhancement`, `area:mod`), opened as soon as the idea is
+  stated, before or alongside the brief. The issue carries the description (pitch, problem, rules, open questions,
+  success criteria, tasks); research and briefs stay in `docs/` and the issue only **links** them (use
+  `blob/main` URLs, and check the file exists on `origin/main`, otherwise say which branch holds it). Keep the issue
+  and the brief in step: link the issue from the brief and the brief from the issue.
 - Bug fixes and config tweaks do not need the full path.
 
 ## 3. Repository map
