@@ -100,10 +100,14 @@ Rules for agents:
 mods/<Mod>/            BepInEx plugin: thin glue (Plugin.cs, Config/, Patches/) + Thunderstore files
 mods/<Mod>.Core/       Pure logic, no game/Unity/BepInEx references (netstandard2.1)
 tests/<Mod>.Core.Tests xUnit tests for Core (net8.0)
+mods/RepoDevTools/     Dev-only plugin, NEVER published: balance data dump (docs/game/balance-data.md), local debug console
 docs/architecture.md   Conventions, adding a mod, patching, testing, releasing  <- read before structural changes
 docs/mod-development-process.md  How to design/build/review/release a feature (steps, review matrix, brief template)
 docs/features/         One-page feature briefs (one file per feature)
+docs/game/             Game knowledge base: how R.E.P.O. works inside, per subsystem  <- read before patching the game
 tools/check-versions.sh  Checks <Version> in .csproj == versionNumber in thunderstore.toml
+tools/decompile-game/  Regenerates the local, git-ignored .game-src/ (decompiled game code) for reading
+.game-src/             Local only, git-ignored: decompiled game code. Read it, never commit or quote it
 RepoMods.sln           Everything (needs game assemblies)
 RepoMods.Core.slnf     Game-independent subset: what CI builds and tests
 ```
@@ -116,6 +120,7 @@ Which mod a feature goes into (do not make a new mod for something that fits one
 | `CustomEnemies` | All of our own monsters, singing Caroler included; built on `MonsterKit` (shared source, not a mod) |
 | `BetterUtilities` | Small player abilities and conveniences, one folder each (first: `Decoy/`) |
 | `Events` | Level events (first: the item geyser) |
+| `RepoDevTools` | Developer-only tools (balance dump, debug console); not for players |
 
 `ExampleMod` is the template for new mods. `.claude/commands/new-mod.md` automates copying it.
 
@@ -153,16 +158,23 @@ dotnet build mods/<Mod>                                  # needs the game instal
 
 ## 6. Mod design checklist (game-specific)
 
-For every new feature, decide and write down in that mod's README:
-1. **Host-only or every client?** (Photon PUN: state authority is the host/master client.)
+For every new feature, decide and write down in that mod's README (green/yellow/red guide:
+[docs/game/modding-limits.md](docs/game/modding-limits.md)):
+1. **Host-only or every client?** (Photon PUN: state authority is the host/master client; each player owns their own
+   health and movement. Vanilla and modded players of the same game version can meet in public lobbies.)
 2. **Does it affect a save/run in a way that breaks when the mod is removed?**
 3. **Which game version did you verify against?** Game updates rename things; typed patches turn that into build errors.
 4. Player-facing README text describes behaviour, not implementation (it is the Thunderstore page).
 
 ## 7. Finding things in the game code
 
-Game code is not in the repo. To find a type/method to patch, open
-`<game>/REPO_Data/Managed/Assembly-CSharp.dll` in ILSpy or dnSpy. Without the game, the `R.E.P.O.GameLibs.Steam` package
+Start with the knowledge base [docs/game/README.md](docs/game/README.md): architecture, networking, levels, enemies,
+valuables, player, items, saves, UI and a patching cookbook, mapped from game v0.5.4. It says which methods to patch and
+who (host/client/owner) runs them.
+
+Game code is not in the repo. On a machine with the game, `tools/decompile-game/decompile-game.ps1 -GameDir <game>`
+decompiles it into the git-ignored `.game-src/` (one `.cs` per type, global namespace); grep there to verify a detail.
+Otherwise open `<game>/REPO_Data/Managed/Assembly-CSharp.dll` in ILSpy. Without the game, the `R.E.P.O.GameLibs.Steam` package
 (`ref/netstandard2.1/Assembly-CSharp.dll`) still lists every type, field and method *name* (bodies are stripped), which is
 enough to check that a patch target exists. Write what you learn in your own words under `docs/game/`; do not commit
 decompiled code or the DLLs. After a game update check
@@ -193,8 +205,21 @@ decompiled code or the DLLs. After a game update check
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
 
-- A plugin build cannot find `Assembly-CSharp` although the game is installed -> the game is not on the drive the build looks at; pass
-  `-p:GameDirectory="<path to REPO>\\"` or set it in `Directory.Repo.props`.
+- BepInEx 5.4.21 (BepInExPack 5.4.2100) on game v0.5.4 / Unity 6000.3 loaded nothing and did not even rewrite
+  `BepInEx/LogOutput.log` -> install BepInExPack 5.4.2305 or newer. If `LogOutput.log`'s timestamp does not change
+  after a launch, BepInEx did not run: check the pack version before debugging the mod.
+- `dotnet build mods/<Mod>` failed with `CS0012 MonoBehaviour ... not referenced` (and MSB3245 for `Assembly-CSharp`):
+  Linkoid finds the game only via the Steam uninstall registry key or the default Steam library, not a second library
+  such as `D:\SteamLibrary` -> set `GameDirectory` in `Directory.Repo.props` (or pass `-p:GameDirectory=<path>\`).
+- docs/game said Unity 2022.3.67, copied from a stale `LogOutput.log`; the game is Unity 6000.3.28 -> take the Unity
+  version from `Player.log` ("Initialize engine version") of a launch you just did.
+- dnSpy 6.1.8 `net-win64` zip is broken (deps.json lists files the zip lacks; console exe is GUI-subsystem) -> use the
+  ILSpy-based `tools/decompile-game/decompile-game.ps1`.
+- Old `Player.log` showed `VERSION: v0.3.2` while the installed game was v0.5.4 -> logs can be stale; take the version
+  from the `Version - RELEASE` asset or the Steam build id (docs/game/README.md).
+- Enemy display names differ from code names (Apex Predator = `EnemyDuck`, Gambit = `EnemySpinny`, ...) -> use
+  the table in docs/game/enemies.md or `StreamingAssets/Localizations/Default/HUD.tsv`.
+
 - GameLibs restore fails with `NU1102 UnityEngine.Modules` -> that package lives on the BepInEx feed; `NuGet.Config`
   source mapping must list it (it does). Do not widen the mapping to `*`.
 - Fandom pages return 403 to plain HTTP clients -> use the MediaWiki `api.php` (section 2).

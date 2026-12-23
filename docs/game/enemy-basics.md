@@ -13,7 +13,7 @@ Items marked "unverified" were not read.
 | `Enemy` | `CurrentState`, `NavMeshAgent`, `Rigidbody`, `Health`, `Vision`, `PlayerDistance`, `TargetPlayerAvatar`, `KillLookAtTransform`, `CenterTransform`, `SetChaseTarget`, `Freeze`, `DisableChase`, `OverrideType` | The shared brain stub. Behaviour classes (one per monster) read it and drive the states. `KillLookAtTransform` is what the camera looks at after this enemy kills a player. |
 | `EnemyNavMeshAgent` | `Agent`, `SetDestination`, `Warp`, `Stop`, `Disable`, `OverrideAgent`, `CanReach`, `OnNavmesh`, `CalculatePath` | A thin wrapper around Unity's `NavMeshAgent`: adds stop/disable timers and speed overrides. It turns Unity's own rotation off (`updateRotation` false) and only enables the agent on the host (or in singleplayer); clients get the position over the network. |
 | `EnemyHealth` | `Hurt(damage, direction)`, `healthCurrent` | Damage taken by an enemy (used by the game's hurt colliders when a player or object hits it). |
-| `EnemyDirector` | `enemiesSpawned`, `enemiesDifficulty1/2/3`, `PickEnemies` | Picks which enemies a level gets (see `level-loading-and-enemies.md`). |
+| `EnemyDirector` | `enemiesSpawned`, `enemiesDifficulty1/2/3`, `PickEnemies` | Picks which enemies a level gets (see [run-and-levels.md](run-and-levels.md)). |
 
 Enemies are networked through Photon (`Enemy` is a `MonoBehaviourPunCallbacks` with a `PhotonView`). A purely local
 object, like the monsters of `mods/MonsterKit`, has none of this and is invisible to other players and to the game's enemy logic.

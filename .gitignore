@@ -18,6 +18,9 @@ plugins/
 Directory.Repo.props
 Directory.Repo.targets
 
+# Decompiled game source (dnSpy export): local reference only, never commit (copyright)
+.game-src/
+
 # Test / coverage output
 TestResults/
 coverage*/

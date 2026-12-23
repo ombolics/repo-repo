@@ -52,7 +52,7 @@
   mod cannot vote and are simply not counted. Votes travel to the host with REPOLib's `NetworkedEvent` (`RaiseMasterClient`; works in singleplayer), which makes REPOLib
   a hard dependency.
 - **Patch target:** `EnemyDirector.PickEnemies` (exists in game 0.4.4 with `enemiesDifficulty1/2/3`; behaviour and 0.5.0 still
-  unverified, see [docs/game](../game/level-loading-and-enemies.md)). This is a
+  unverified, see [docs/game](../game/run-and-levels.md)). This is a
   *behaviour* patch, much riskier than the read-only overlay: it must run after other spawn mods or cooperate with them.
 - **Where does the vote UI live?** Needs a moment before loading starts, most likely in the truck at the "start level"
   step **[unverified]**; UI technique (IMGUI, or MenuLib for game-styled menus) is a prototype decision.

@@ -159,7 +159,7 @@ level, press `F10`.
 
 It is still not a monster of the game's enemy system. It cannot be grabbed with the beam, has no kill camera, does not count
 in the game's own spawn budget, and does not look under furniture or jump. That needs a real enemy prefab registered with the
-game (REPOLib). See [enemy-behaviour-comparison.md](../../docs/game/enemy-behaviour-comparison.md).
+game (REPOLib). See [enemy-behaviour-comparison.md](../../../docs/game/enemy-behaviour-comparison.md).
 
 **Checked so far:** the decision logic has unit tests, and the plugin compiles against game 0.5.4. Nothing in the list above
 from "Spotting you" on has been play-tested in its current form, and multiplayer has never been tried.
