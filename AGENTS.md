@@ -108,6 +108,15 @@ RepoMods.sln           Everything (needs game assemblies)
 RepoMods.Core.slnf     Game-independent subset: what CI builds and tests
 ```
 
+Which mod a feature goes into (do not make a new mod for something that fits one of these):
+
+| Mod | Holds |
+|---|---|
+| `VoiceSwap` | Replacing the voices of the game's monsters |
+| `CustomEnemies` | All of our own monsters, singing Caroler included; built on `MonsterKit` (shared source, not a mod) |
+| `BetterUtilities` | Small player abilities and conveniences, one folder each (first: `Decoy/`) |
+| `Events` | Level events (first: the item geyser) |
+
 `ExampleMod` is the template for new mods. `.claude/commands/new-mod.md` automates copying it.
 
 ## 4. Commands
@@ -176,11 +185,16 @@ decompiled code or the DLLs. After a game update check
 - `.claude/settings.json`: shared permissions and a SessionStart hook that installs the .NET 8 SDK in cloud sessions.
   Personal overrides go in `.claude/settings.local.json` (git-ignored).
 - `.claude/commands/`: `/feature-brief <Mod> <idea>` starts a feature (baseline + one-page brief), `/new-mod <Name>` scaffolds a mod from the template, `/release <Mod> <version>` prepares a release.
+- `.claude/skills/new-monster/`: adds a monster to a mod (usually `CustomEnemies`) from a description and an animated model,
+  compares it with the game's own monsters, and carries it to a playtest. Monsters share the code in `mods/MonsterKit`; do not
+  copy it into a mod. Agents without skills: read `SKILL.md` there and follow it.
 
 ## 10. Known gotchas / learned the hard way
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
 
+- A plugin build cannot find `Assembly-CSharp` although the game is installed -> the game is not on the drive the build looks at; pass
+  `-p:GameDirectory="<path to REPO>\\"` or set it in `Directory.Repo.props`.
 - GameLibs restore fails with `NU1102 UnityEngine.Modules` -> that package lives on the BepInEx feed; `NuGet.Config`
   source mapping must list it (it does). Do not widen the mapping to `*`.
 - Fandom pages return 403 to plain HTTP clients -> use the MediaWiki `api.php` (section 2).
