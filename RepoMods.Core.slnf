@@ -11,7 +11,9 @@
       "mods\\MonsterKit.Core\\MonsterKit.Core.csproj",
       "tests\\MonsterKit.Core.Tests\\MonsterKit.Core.Tests.csproj",
       "mods\\CustomEnemies.Core\\CustomEnemies.Core.csproj",
-      "tests\\CustomEnemies.Core.Tests\\CustomEnemies.Core.Tests.csproj"
+      "tests\\CustomEnemies.Core.Tests\\CustomEnemies.Core.Tests.csproj",
+      "mods\\BetterUtilities.Core\\BetterUtilities.Core.csproj",
+      "tests\\BetterUtilities.Core.Tests\\BetterUtilities.Core.Tests.csproj"
     ]
   }
 }
