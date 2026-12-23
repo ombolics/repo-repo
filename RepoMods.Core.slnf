@@ -7,7 +7,11 @@
       "mods\\VoiceSwap.Core\\VoiceSwap.Core.csproj",
       "tests\\VoiceSwap.Core.Tests\\VoiceSwap.Core.Tests.csproj",
       "mods\\Events.Core\\Events.Core.csproj",
-      "tests\\Events.Core.Tests\\Events.Core.Tests.csproj"
+      "tests\\Events.Core.Tests\\Events.Core.Tests.csproj",
+      "mods\\MonsterKit.Core\\MonsterKit.Core.csproj",
+      "tests\\MonsterKit.Core.Tests\\MonsterKit.Core.Tests.csproj",
+      "mods\\CustomEnemies.Core\\CustomEnemies.Core.csproj",
+      "tests\\CustomEnemies.Core.Tests\\CustomEnemies.Core.Tests.csproj"
     ]
   }
 }

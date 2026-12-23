@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Pure logic of the mod. RULE: this project must never reference the game, Unity or BepInEx.
+    That is what keeps it unit-testable (and buildable in CI without a game install).
+  -->
+  <PropertyGroup>
+    <RootNamespace>CustomEnemies.Core</RootNamespace>
+    <AssemblyName>CustomEnemies.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Singing\Songs\*.abc" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
