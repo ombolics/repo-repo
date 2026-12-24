@@ -7,8 +7,8 @@ namespace BetterUtilities.Core.Tests.Structures;
 
 public sealed class StructureTests
 {
-    private static readonly StructurePose Bridge = new(StructureKind.Bridge, new Point3(1f, 2f, 3f), 90f, -12f, 0f);
-    private static readonly StructurePose Tower = new(StructureKind.Tower, new Point3(1f, 2f, 3f), 45f, 0f, 3.2f);
+    private static readonly StructurePose _bridge = new(StructureKind.Bridge, new Point3(1f, 2f, 3f), 90f, -12f, 0f);
+    private static readonly StructurePose _tower = new(StructureKind.Tower, new Point3(1f, 2f, 3f), 45f, 0f, 3.2f);
 
     [Fact]
     public void A_structure_unfolds_stands_warns_and_ends()
@@ -88,20 +88,20 @@ public sealed class StructureTests
     {
         var gate = new BuildGate();
 
-        Assert.True(gate.Accept(1, 0f, 180f, 1f, Array.Empty<int>(), Bridge));
-        Assert.False(gate.Accept(1, 100f, 180f, 1f, Array.Empty<int>(), Bridge));
-        Assert.True(gate.Accept(2, 100f, 180f, 1f, Array.Empty<int>(), Bridge));
-        Assert.True(gate.Accept(1, 180f, 180f, 1f, Array.Empty<int>(), Tower));
+        Assert.True(gate.Accept(1, 0f, 180f, 1f, Array.Empty<int>(), _bridge));
+        Assert.False(gate.Accept(1, 100f, 180f, 1f, Array.Empty<int>(), _bridge));
+        Assert.True(gate.Accept(2, 100f, 180f, 1f, Array.Empty<int>(), _bridge));
+        Assert.True(gate.Accept(1, 180f, 180f, 1f, Array.Empty<int>(), _tower));
     }
 
     [Fact]
     public void A_new_level_forgets_who_built()
     {
         var gate = new BuildGate();
-        gate.Accept(1, 0f, 180f, 1f, Array.Empty<int>(), Bridge);
+        gate.Accept(1, 0f, 180f, 1f, Array.Empty<int>(), _bridge);
         gate.Reset();
 
-        Assert.True(gate.Accept(1, 1f, 180f, 1f, Array.Empty<int>(), Bridge));
+        Assert.True(gate.Accept(1, 1f, 180f, 1f, Array.Empty<int>(), _bridge));
     }
 
     [Fact]
@@ -109,9 +109,9 @@ public sealed class StructureTests
     {
         var gate = new BuildGate();
 
-        Assert.False(gate.Accept(1, 0f, 5f, 1f, new[] { 1 }, Bridge));
-        Assert.False(gate.Accept(3, 0f, 5f, 1f, new[] { 1, 2 }, Bridge));
-        Assert.True(gate.Accept(3, 0f, 5f, 1f, new[] { 2 }, Bridge));
+        Assert.False(gate.Accept(1, 0f, 5f, 1f, new[] { 1 }, _bridge));
+        Assert.False(gate.Accept(3, 0f, 5f, 1f, new[] { 1, 2 }, _bridge));
+        Assert.True(gate.Accept(3, 0f, 5f, 1f, new[] { 2 }, _bridge));
     }
 
     [Fact]
@@ -119,20 +119,20 @@ public sealed class StructureTests
     {
         var gate = new BuildGate();
 
-        Assert.False(gate.Accept(1, 0f, 180f, 1f, new[] { 2, 3 }, Bridge));
-        Assert.True(gate.Accept(1, 1f, 180f, 1f, new[] { 2 }, Bridge));
+        Assert.False(gate.Accept(1, 0f, 180f, 1f, new[] { 2, 3 }, _bridge));
+        Assert.True(gate.Accept(1, 1f, 180f, 1f, new[] { 2 }, _bridge));
     }
 
     [Theory]
     [InlineData(50f)]
     [InlineData(float.NaN)]
     public void Nobody_builds_far_from_where_they_stand(float distance) =>
-        Assert.False(new BuildGate().Accept(1, 0f, 180f, distance, Array.Empty<int>(), Bridge));
+        Assert.False(new BuildGate().Accept(1, 0f, 180f, distance, Array.Empty<int>(), _bridge));
 
     [Fact]
     public void Messages_survive_the_trip()
     {
-        foreach (StructurePose pose in new[] { Bridge, Tower })
+        foreach (StructurePose pose in new[] { _bridge, _tower })
         {
             var sent = new StructureMessage(StructureMessageKind.Built, 4, 7, pose, 20f);
 
@@ -145,7 +145,7 @@ public sealed class StructureTests
     [Fact]
     public void Malformed_messages_are_refused()
     {
-        byte[] good = new StructureMessage(StructureMessageKind.Built, 1, 1, Tower, 20f).Encode();
+        byte[] good = new StructureMessage(StructureMessageKind.Built, 1, 1, _tower, 20f).Encode();
 
         Assert.False(StructureMessage.TryDecode(null, out _));
         Assert.False(StructureMessage.TryDecode(good.Take(good.Length - 1).ToArray(), out _));
@@ -156,8 +156,8 @@ public sealed class StructureTests
         Assert.False(Encoded(new StructurePose(StructureKind.Tower, new Point3(float.NaN, 0f, 0f), 0f, 0f, 2f), 20f));
         Assert.False(Encoded(new StructurePose(StructureKind.Tower, default, 0f, 0f, 50f), 20f));
         Assert.False(Encoded(new StructurePose(StructureKind.Bridge, default, float.NaN, 0f, 0f), 20f));
-        Assert.False(Encoded(Tower, 5000f));
-        Assert.False(Encoded(Tower, float.NaN));
+        Assert.False(Encoded(_tower, 5000f));
+        Assert.False(Encoded(_tower, float.NaN));
 
         bool Decodes(int index, byte value)
         {
