@@ -35,6 +35,8 @@ public sealed class Plugin : BaseUnityPlugin
             StartCoroutine(Voices.VoicePacks.LoadAll(Settings.PacksFolder.Value, Settings.DisabledPackSet()));
         }
 
+        gameObject.AddComponent<Testing.SpawnMenuRunner>();
+
         _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         _harmony.PatchAll(typeof(Plugin).Assembly);
 

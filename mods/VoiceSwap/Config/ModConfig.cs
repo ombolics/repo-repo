@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
+using UnityEngine.InputSystem;
 
 namespace VoiceSwap.Config;
 
@@ -27,6 +28,7 @@ internal sealed class ModConfig
 {
     private const string GeneralSection = "General";
     private const string PrototypeSection = "Prototype";
+    private const string TestingSection = "Testing";
 
     public ModConfig(ConfigFile file)
     {
@@ -61,6 +63,12 @@ internal sealed class ModConfig
             "AimGlobal",
             AimGlobalMode.Vanilla,
             "What the Huntsman's global aim layer does when its aim sound is replaced. Vanilla, Silent or Voice.");
+
+        SpawnMenuKey = file.Bind(
+            TestingSection,
+            "SpawnMenuKey",
+            Key.F4,
+            "Opens a list of the monsters with replaced voices; the digit keys spawn them. Host or singleplayer only. None = off.");
     }
 
     public ConfigEntry<bool> Enabled { get; }
@@ -72,6 +80,8 @@ internal sealed class ModConfig
     public ConfigEntry<float> VoiceVolume { get; }
 
     public ConfigEntry<AimGlobalMode> AimGlobal { get; }
+
+    public ConfigEntry<Key> SpawnMenuKey { get; }
 
     public HashSet<string> DisabledPackSet()
     {
