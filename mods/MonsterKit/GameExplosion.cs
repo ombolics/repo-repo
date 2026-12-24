@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 
 namespace MonsterKit;
@@ -11,6 +12,10 @@ namespace MonsterKit;
 /// </summary>
 internal static class GameExplosion
 {
+    // Looked up at run time: the game adds optional parameters to Spawn between versions, and the released plugin is compiled
+    // against older reference assemblies (GameLibs), so a direct call would throw MissingMethodException.
+    private static readonly MethodInfo Spawn = typeof(ParticleScriptExplosion).GetMethod(nameof(ParticleScriptExplosion.Spawn))!;
+
     private static ParticleScriptExplosion? _spawner;
     private static bool _warned;
 
@@ -35,7 +40,13 @@ internal static class GameExplosion
         }
 
         // Enemy damage 0: the monster's barrel must not hurt the game's real monsters.
-        ParticlePrefabExplosion explosion = spawner.Spawn(position, size, playerDamage, 0, force);
+        object?[] arguments = Spawn.GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : null).ToArray();
+        arguments[0] = position;
+        arguments[1] = size;
+        arguments[2] = playerDamage;
+        arguments[3] = 0;
+        arguments[4] = force;
+        var explosion = (ParticlePrefabExplosion?)Spawn.Invoke(spawner, arguments);
         if (explosion != null && explosion.HurtCollider != null)
         {
             Own.Add(explosion.HurtCollider.GetInstanceID());
