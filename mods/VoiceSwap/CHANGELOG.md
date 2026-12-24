@@ -5,9 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
-- Spawn menu for testing (`F4`): calls up the monsters whose voice is replaced.
-- A Banger with a replaced death voice (`EnemyBangAnim.soundDeathVO`) now also says it when it blows itself up.
-
 ## [0.1.0]
 
-- Initial scaffold.
+- Voice packs are included in the package; packs installed by a mod manager are loaded too.
+- Spawn menu for testing (`F4`): calls up the monsters whose voice is replaced.
+- A Banger with a replaced death voice (`EnemyBangAnim.soundDeathVO`) now also says it when it blows itself up.
+- Initial version.

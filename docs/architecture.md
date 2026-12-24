@@ -114,9 +114,18 @@ Guidelines:
 
 1. Update `CHANGELOG.md` (move `[Unreleased]` entries under the new version).
 2. Bump `<Version>` in the `.csproj` **and** `versionNumber` in `thunderstore.toml` (`tools/check-versions.sh` / CI enforces equality).
-3. `dotnet build -c Release mods/<Mod>` (with the game installed), then `tcli build --config-path mods/<Mod>/thunderstore.toml`
-   (Thunderstore CLI: `dotnet tool install -g tcli`). The zip lands in `artifacts/thunderstore/`.
-4. `tcli publish` (needs a Thunderstore API token) or upload the zip on the website. Tag the commit `<Mod>-v<version>`.
+3. Merge to `main`. `.github/workflows/release.yml` publishes every listed mod whose version is not on Thunderstore yet,
+   tags it `<Mod>-v<version>` and attaches the zip to a GitHub release.
+
+The workflow needs the repository secret `THUNDERSTORE_TOKEN`: a service account token of the `ombolics` Thunderstore team.
+Running it by hand ("Run workflow") only builds the zips, unless `publish` is ticked. A new mod is released only after it
+is added to the workflow's matrix. It builds against GameLibs, so see the gotcha in `AGENTS.md` about older references.
+
+Everything a package ships must be a `[[build.copy]]` entry in `thunderstore.toml`, and every source file must be in git
+and allowed to be distributed: voice packs in `mods/VoiceSwap/voicepacks/<name>/`, monster models and sounds in
+`mods/<Mod>/assets/monsters/<monster>/`. A missing source stops that mod's release.
+
+To build a package locally without publishing: `tools/release.sh package <Mod>` (needs `tcli`: `dotnet tool install -g tcli`).
 
 Thunderstore rules to remember (from the community [Publishing guide](https://repomods.com/thunderstore/publish.html)):
 packages are **immutable** (an uploaded version can never be edited or removed, only deprecated), the `name` in the

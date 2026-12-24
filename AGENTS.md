@@ -187,8 +187,9 @@ decompiled code or the DLLs. After a game update check
 - Commit messages: short imperative subject, body explains *why*. One logical change per commit.
 - Never commit: game assemblies, `Directory.Repo.props`, `bin/`/`obj/`/`artifacts/`, secrets or Thunderstore tokens.
 - Release flow (also `.claude/commands/release.md`): update `CHANGELOG.md` -> bump version in `.csproj` and
-  `thunderstore.toml` -> Release build -> `tcli build` -> publish -> tag `<Mod>-v<version>`.
-  **Publishing and tagging are outward-facing: only do them when the user explicitly asks.**
+  `thunderstore.toml` -> merge to `main`. `.github/workflows/release.yml` then builds, publishes and tags.
+  **Merging a version bump to `main` publishes it, and publishing is outward-facing: only do either when the user
+  explicitly asks.** Commit only assets (sounds, model bundles) that may be distributed: the repo and packages are public.
 
 ## 9. Agent tooling in this repo
 
@@ -205,6 +206,9 @@ decompiled code or the DLLs. After a game update check
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
 
+- Releases are compiled against GameLibs (0.4.4), which can be older than the game (0.5.4): `ParticleScriptExplosion.Spawn`
+  gained an optional parameter, so the CI-built call would throw `MissingMethodException` -> call such methods through
+  reflection, and after touching game calls check the GameLibs-built DLL's references against the installed game (Mono.Cecil).
 - BepInEx 5.4.21 (BepInExPack 5.4.2100) on game v0.5.4 / Unity 6000.3 loaded nothing and did not even rewrite
   `BepInEx/LogOutput.log` -> install BepInExPack 5.4.2305 or newer. If `LogOutput.log`'s timestamp does not change
   after a launch, BepInEx did not run: check the pack version before debugging the mod.

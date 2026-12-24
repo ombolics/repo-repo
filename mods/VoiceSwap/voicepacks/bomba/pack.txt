@@ -1,0 +1,3 @@
+# Bomba -> Banger (class EnemyBangAnim)
+EnemyBangAnim.soundFuseTell = banger
+EnemyBangAnim.soundDeathVO  = banger

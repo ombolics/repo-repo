@@ -161,7 +161,12 @@ public class SpawnScheduleTests
     private static SpawnSchedule NewSchedule() => new SpawnSchedule(
         new SpawnScheduleSettings
         {
-            FirstSpawnMin = 10f, FirstSpawnMax = 10f, StayMin = 20f, StayMax = 20f, RespawnMin = 30f, RespawnMax = 30f,
+            FirstSpawnMin = 10f,
+            FirstSpawnMax = 10f,
+            StayMin = 20f,
+            StayMax = 20f,
+            RespawnMin = 30f,
+            RespawnMax = 30f,
         },
         new ScriptedRandom(0f));
 
@@ -229,7 +234,7 @@ public class SpawnScheduleTests
 
 public class MonsterMessageTests
 {
-    private static readonly int Channel = MonsterMessage.ChannelOf("SomeMod/SomeMonster");
+    private static readonly int _channel = MonsterMessage.ChannelOf("SomeMod/SomeMonster");
 
     private static MonsterMessage Sample() => new MonsterMessage
     {
@@ -248,18 +253,18 @@ public class MonsterMessageTests
     [Fact]
     public void A_message_survives_the_trip()
     {
-        Assert.True(MonsterMessage.TryDecode(Sample().Encode(Channel), Channel, out MonsterMessage back));
+        Assert.True(MonsterMessage.TryDecode(Sample().Encode(_channel), _channel, out MonsterMessage back));
         Assert.Equal(Sample(), back);
     }
 
     [Fact]
     public void Foreign_or_cut_off_data_is_refused()
     {
-        byte[] data = Sample().Encode(Channel);
+        byte[] data = Sample().Encode(_channel);
 
-        Assert.False(MonsterMessage.TryDecode(null, Channel, out _));
-        Assert.False(MonsterMessage.TryDecode(new byte[data.Length], Channel, out _));
-        Assert.False(MonsterMessage.TryDecode(data.Take(data.Length - 1).ToArray(), Channel, out _));
+        Assert.False(MonsterMessage.TryDecode(null, _channel, out _));
+        Assert.False(MonsterMessage.TryDecode(new byte[data.Length], _channel, out _));
+        Assert.False(MonsterMessage.TryDecode(data.Take(data.Length - 1).ToArray(), _channel, out _));
     }
 
     [Fact]
@@ -267,7 +272,7 @@ public class MonsterMessageTests
     {
         int other = MonsterMessage.ChannelOf("SomeMod/AnotherMonster");
 
-        Assert.False(MonsterMessage.TryDecode(Sample().Encode(other), Channel, out _));
+        Assert.False(MonsterMessage.TryDecode(Sample().Encode(other), _channel, out _));
     }
 
     [Fact]
@@ -281,19 +286,19 @@ public class MonsterMessageTests
     {
         MonsterMessage broken = Sample();
         broken.Position = new Point3(float.NaN, 0f, 0f);
-        Assert.False(MonsterMessage.TryDecode(broken.Encode(Channel), Channel, out _));
+        Assert.False(MonsterMessage.TryDecode(broken.Encode(_channel), _channel, out _));
 
         broken = Sample();
         broken.Damage = 1_000_000;
-        Assert.False(MonsterMessage.TryDecode(broken.Encode(Channel), Channel, out _));
+        Assert.False(MonsterMessage.TryDecode(broken.Encode(_channel), _channel, out _));
 
         broken = Sample();
         broken.Kind = (MessageKind)99;
-        Assert.False(MonsterMessage.TryDecode(broken.Encode(Channel), Channel, out _));
+        Assert.False(MonsterMessage.TryDecode(broken.Encode(_channel), _channel, out _));
 
         broken = Sample();
         broken.State = (MonsterState)99;
-        Assert.False(MonsterMessage.TryDecode(broken.Encode(Channel), Channel, out _));
+        Assert.False(MonsterMessage.TryDecode(broken.Encode(_channel), _channel, out _));
     }
 }
 

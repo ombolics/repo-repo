@@ -11,7 +11,7 @@ public class ClipMatcherTests
     }
 
     // A clip list shaped like a typical character pack, with extras the monster must ignore.
-    private static readonly string[] FullSet =
+    private static readonly string[] _fullSet =
     {
         "Attack1", "Attack2", "Attack_Passive", "Crit", "Dance", "Death", "Idle1", "Idle2", "Idle3", "Run", "Laugh", "Taunt",
         "Spell1", "Spell2", "Channel", "Pose_Additive",
@@ -20,7 +20,7 @@ public class ClipMatcherTests
     [Fact]
     public void Idle_rotates_through_the_idle_clips_and_wraps_around()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
 
         string?[] names = Enumerable.Range(0, 4).Select(_ => matcher.Pick(MonsterState.Idle)?.Name).ToArray();
 
@@ -30,7 +30,7 @@ public class ClipMatcherTests
     [Fact]
     public void Attack_alternates_between_the_attack_clips()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
 
         string?[] names = Enumerable.Range(0, 3).Select(_ => matcher.Pick(MonsterState.Attack)?.Name).ToArray();
 
@@ -48,7 +48,7 @@ public class ClipMatcherTests
     [Fact]
     public void Wander_and_chase_both_use_the_run_clip_when_there_is_no_walk_clip()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
 
         Assert.Equal("Run", matcher.Pick(MonsterState.Wander)?.Name);
         Assert.Equal("Run", matcher.Pick(MonsterState.Chase)?.Name);
@@ -66,7 +66,7 @@ public class ClipMatcherTests
     [Fact]
     public void Dead_uses_the_death_clip()
     {
-        Assert.Equal("Death", MatcherFor(FullSet).Pick(MonsterState.Dead)?.Name);
+        Assert.Equal("Death", MatcherFor(_fullSet).Pick(MonsterState.Dead)?.Name);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class ClipMatcherTests
     [Fact]
     public void Idle_and_movement_loop_while_attack_and_death_play_once()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
 
         Assert.True(matcher.Pick(MonsterState.Idle)!.Loop);
         Assert.True(matcher.Pick(MonsterState.Chase)!.Loop);
@@ -153,7 +153,7 @@ public class ClipMatcherTests
     [Fact]
     public void Peeking_does_not_advance_the_rotation()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
 
         matcher.Peek(MonsterState.Idle);
         matcher.Peek(MonsterState.Idle);
@@ -164,7 +164,7 @@ public class ClipMatcherTests
     [Fact]
     public void Wander_plays_the_shared_run_clip_slower_in_proportion_to_the_speeds()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
         ClipChoice? run = matcher.Pick(MonsterState.Wander);
 
         Assert.Equal(0.5f, matcher.PlaybackSpeed(MonsterState.Wander, run, 1.75f, 3.5f), 3);
@@ -173,7 +173,7 @@ public class ClipMatcherTests
     [Fact]
     public void Wander_speed_ratio_is_kept_within_sane_limits()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
         ClipChoice? run = matcher.Pick(MonsterState.Wander);
 
         Assert.Equal(0.25f, matcher.PlaybackSpeed(MonsterState.Wander, run, 0.1f, 3.5f));
@@ -183,7 +183,7 @@ public class ClipMatcherTests
     [Fact]
     public void Search_moves_with_the_same_clip_as_wander_and_plays_it_in_proportion_to_its_own_speed()
     {
-        ClipMatcher matcher = MatcherFor(FullSet);
+        ClipMatcher matcher = MatcherFor(_fullSet);
         ClipChoice? run = matcher.Pick(MonsterState.Search);
 
         Assert.Equal("Run", run?.Name);

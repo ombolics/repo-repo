@@ -1,0 +1,5 @@
+# Brandon -> Huntsman (R.E.P.O. "Hunter")
+EnemyHunterAnim.soundAimStart   = takarodj, pustulsz_innen   # notices you
+EnemyHunter.soundHurt           = kalacskepu
+EnemyHunter.soundDeath          = aaaa
+EnemyHunterAnim.soundLeaveStart = pustulsz_innen             # gives up

@@ -1,4 +1,4 @@
-# Custom Enemies (prototype, not for release)
+# Custom Enemies (prototype)
 
 New monsters for R.E.P.O.
 
@@ -16,17 +16,14 @@ the screen. Sing it well enough and it leaves everybody alone for a while. Sing 
 
 ## Try it
 
-1. Build: `dotnet build mods/CustomEnemies` (needs the game; the plugin is copied into `BepInEx/plugins`). If the game is not found
-   automatically, add `"-p:GameDirectory=<drive>:/SteamLibrary/steamapps/common/REPO/"`.
-2. **Practice:** `F8` starts a song just for you, also in the menu. `F8` again stops or closes it.
-3. **The monster:** in a level, the host presses `F1` to spawn it. `F7` kills it.
+1. **Practice:** `F8` starts a song just for you, also in the menu. `F8` again stops or closes it.
+2. **The monster:** in a level, the host presses `F1` to spawn it. `F7` kills it.
 
 Use headphones, so that other players' voices and the game do not reach your microphone.
 
 ## In multiplayer
 
-- **Everybody needs the mod**, and the monster's folder `monsters/caroler/` next to the plugin (model and sounds; not part of this
-  repository). Copying the whole `BepInEx/plugins/ombolics-CustomEnemies` folder is enough.
+- **Everybody needs the mod.** Models and sounds come with the package.
 - The monster picks **one** player and stays with that one until it is over. Another player who comes closer does not distract it.
 - Only the singer's own microphone counts. It is read on the singer's machine before the voice chat mixes anything, so the others can
   shout as they like. They hear the singer through the game's voice chat as always.

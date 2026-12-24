@@ -1,0 +1,3 @@
+# Dredge "oh" -> Gnome
+EnemyGnome.soundHurt  = oh
+EnemyGnome.soundDeath = oh

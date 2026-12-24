@@ -1,0 +1,9 @@
+All files are CC0 (public domain) from OpenGameArt.org, license checked on each page on 2026-12-22.
+growl_snarl_*      "monster snarls"                   https://opengameart.org/content/monster-snarls
+growl_monster/troll/breath, roar_01-03, scream, throw (grunt), death (hurt)
+                   "80 CC0 creature SFX" (rubberduck) https://opengameart.org/content/80-cc0-creature-sfx
+roar_deep          "CC0 deep monster roar"            https://opengameart.org/content/cc0-deep-monster-roar
+roar_pack_*        "monster sound effects pack"       https://opengameart.org/content/monster-sound-effects-pack
+swing_*, release_* "Swishes Sound Pack"               https://opengameart.org/content/swishes-sound-pack
+hit_*              "Punch" (qubodup)                  https://opengameart.org/content/punch
+24-bit wav files were converted to 16-bit.

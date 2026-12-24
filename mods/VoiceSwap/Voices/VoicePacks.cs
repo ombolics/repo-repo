@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using VoiceSwap.Audio;
 using VoiceSwap.Core;
@@ -27,10 +28,12 @@ internal sealed class ResolvedRule
 
 /// <summary>
 /// Finds the packs on disk, loads their clips, and answers "which rules apply to a component of type X".
-/// Packs are processed in alphabetical order; the first pack to claim a slot owns it.
+/// Packs are processed in <see cref="PackCatalog.Order"/>; the first pack to claim a slot owns it.
 /// </summary>
 internal static class VoicePacks
 {
+    private const string PackFile = "pack.txt";
+
     private static readonly Dictionary<string, List<ResolvedRule>> ByComponentType = new(StringComparer.Ordinal);
 
     /// <summary>False until every pack has finished loading; enemies spawned earlier keep vanilla sounds.</summary>
@@ -39,31 +42,22 @@ internal static class VoicePacks
     public static IReadOnlyList<ResolvedRule> RulesFor(string componentTypeName) =>
         ByComponentType.TryGetValue(componentTypeName, out var rules) ? rules : Array.Empty<ResolvedRule>();
 
-    public static IEnumerator LoadAll(string root, HashSet<string> disabled)
+    public static IEnumerator LoadAll(string root, string pluginsRoot, HashSet<string> disabled)
     {
         Ready = false;
         ByComponentType.Clear();
 
-        if (!Directory.Exists(root))
+        var folders = PackCatalog.Order(OwnPacks(root), InstalledPacks(pluginsRoot));
+        if (folders.Count == 0)
         {
-            Plugin.Log.LogWarning($"Packs folder not found: {root}");
-            Ready = true;
-            yield break;
+            Plugin.Log.LogWarning($"No voice packs found in {root} or in any voicepacks folder under {pluginsRoot}.");
         }
-
-        var folders = Directory.GetDirectories(root);
-        Array.Sort(folders, StringComparer.OrdinalIgnoreCase);
 
         var claims = new SlotClaims();
         foreach (var folder in folders)
         {
             var name = Path.GetFileName(folder);
-            var packFile = Path.Combine(folder, "pack.txt");
-            if (!File.Exists(packFile))
-            {
-                continue;
-            }
-
+            var packFile = Path.Combine(folder, PackFile);
             if (disabled.Contains(name))
             {
                 Plugin.Log.LogInfo($"Pack '{name}' is disabled in the config.");
@@ -115,4 +109,14 @@ internal static class VoicePacks
 
         Ready = true;
     }
+
+    private static IEnumerable<string> OwnPacks(string root) =>
+        Directory.Exists(root)
+            ? Directory.GetDirectories(root).Where(folder => File.Exists(Path.Combine(folder, PackFile)))
+            : Array.Empty<string>();
+
+    private static IEnumerable<string> InstalledPacks(string pluginsRoot) =>
+        Directory.GetFiles(pluginsRoot, PackFile, SearchOption.AllDirectories)
+            .Select(file => Path.GetDirectoryName(file)!)
+            .Where(PackCatalog.IsInstalledPack);
 }

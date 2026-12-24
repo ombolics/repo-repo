@@ -17,7 +17,8 @@ All commands below are `python .claude/skills/new-monster/scripts/monster.py <co
 
 Two rules hold in every step:
 
-- **The model stays outside the repo**, and so do its file name, clip names, character name, the bundle and the sound files.
+- **The source model stays outside the repo**, and so do its file name, clip names and character name. The bundle and the
+  sounds go into `mods/<Mod>/assets/monsters/<monster>/` only when their licence allows redistribution (the repo is public).
   Use the monster's name in code, docs, commits and issues. A clip that has to be named goes into the monster's config file in
   the game folder (`check` prints which one), which is not in the repo.
 - **Say what was proven.** "Compiled", "unit-tested" and "seen in the game by the user" are three different claims.
@@ -128,5 +129,6 @@ accepted it as it is.
   should have.
 - Report by claim (compiled / tested / seen in the game). Commit and push only when asked.
 
-Releasing the mod is a separate job, `/release`. The package then also needs each monster's bundle and sounds as `[[build.copy]]`
-entries with the target `plugins/monsters/<monster>/`, and only models that may be distributed.
+Releasing the mod is a separate job, `/release`. The package then also needs each monster's bundle and sounds, copied from
+the game folder into `mods/<Mod>/assets/monsters/<monster>/` and listed as `[[build.copy]]` entries with the target
+`plugins/monsters/<monster>/`, and only models that may be distributed.

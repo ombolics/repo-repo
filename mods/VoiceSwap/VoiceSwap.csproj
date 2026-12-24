@@ -15,7 +15,7 @@
     <Product>VoiceSwap</Product>
     <Version>0.1.0</Version>
     <BepInExPluginGuid>ombolics.VoiceSwap</BepInExPluginGuid>
-    <Description>Replaces Huntsman sound events with your own .ogg voice clips. Client-side, prototype.</Description>
+    <Description>Monsters speak with custom voice clips: comes with voice packs for several monsters, and loads your own .ogg packs. Client-side, prototype.</Description>
 
     <!--
       Linkoid.Repo.Plugin.Build: reference Assembly-CSharp, Photon, TextMeshPro and UnityEngine.* from the local game install.

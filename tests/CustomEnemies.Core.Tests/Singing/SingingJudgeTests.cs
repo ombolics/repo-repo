@@ -6,7 +6,7 @@ namespace CustomEnemies.Core.Tests.Singing;
 
 public class SingingJudgeTests
 {
-    private static readonly Melody Song = Melody.JingleBells();
+    private static readonly Melody _song = Melody.JingleBells();
     private readonly ITestOutputHelper _output;
 
     public SingingJudgeTests(ITestOutputHelper output)
@@ -62,7 +62,7 @@ public class SingingJudgeTests
     [Fact]
     public void Silence_is_attacked_early()
     {
-        SingingJudge judge = VoiceSynth.Perform(Song, new float[1]);
+        SingingJudge judge = VoiceSynth.Perform(_song, new float[1]);
 
         Assert.Equal(Verdict.Attack, judge.Verdict);
         Assert.InRange(judge.AttackTime, 6.9, 7.3);
@@ -71,10 +71,10 @@ public class SingingJudgeTests
     [Fact]
     public void Stopping_half_way_is_attacked()
     {
-        float[] samples = VoiceSynth.Sing(Song, (n, _) => n.Midi - 12);
+        float[] samples = VoiceSynth.Sing(_song, (n, _) => n.Midi - 12);
         Array.Clear(samples, samples.Length / 2, samples.Length / 2);
 
-        SingingJudge judge = VoiceSynth.Perform(Song, samples);
+        SingingJudge judge = VoiceSynth.Perform(_song, samples);
 
         Assert.Equal(Verdict.Attack, judge.Verdict);
         Assert.InRange(judge.AttackTime, 10, 19.5);
@@ -82,7 +82,7 @@ public class SingingJudgeTests
 
     private SingingJudge Perform(string name, Func<MelodyNote, double, double> pitch, double delay)
     {
-        SingingJudge judge = VoiceSynth.Perform(Song, VoiceSynth.Sing(Song, pitch, delay));
+        SingingJudge judge = VoiceSynth.Perform(_song, VoiceSynth.Sing(_song, pitch, delay));
         _output.WriteLine($"{name}: {judge.Verdict} at {judge.AttackTime:0.0}, final {judge.Final}");
         return judge;
     }

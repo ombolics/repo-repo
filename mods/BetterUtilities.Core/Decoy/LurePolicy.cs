@@ -45,20 +45,20 @@ public static class LurePolicy
     /// <summary>Seconds after which a monster that is already on its way is called again.</summary>
     public const float RepeatOnTheWay = 4f;
 
-    private static readonly HashSet<string> Hunting = new(StringComparer.Ordinal)
+    private static readonly HashSet<string> _hunting = new(StringComparer.Ordinal)
     {
         "Notice", "PlayerNotice", "GoToPlayer", "GotoPlayer", "PlayerGoTo", "MoveToPlayer", "GoToPlayerAngry",
         "SeekPlayer", "Seek", "TargetPlayer", "Sneak", "BackAwayPlayer",
     };
 
-    private static readonly HashSet<string> PackHunting = new(StringComparer.Ordinal) { "AttackSet", "AttackPlayer" };
+    private static readonly HashSet<string> _packHunting = new(StringComparer.Ordinal) { "AttackSet", "AttackPlayer" };
 
-    private static readonly HashSet<string> SharedHunting = new(StringComparer.Ordinal)
+    private static readonly HashSet<string> _sharedHunting = new(StringComparer.Ordinal)
     {
         "ChaseBegin", "Chase", "ChaseSlow", "Sneak",
     };
 
-    private static readonly HashSet<string> Free = new(StringComparer.Ordinal)
+    private static readonly HashSet<string> _free = new(StringComparer.Ordinal)
     {
         "Idle", "IdleBreak", "IdleBreaker", "IdleSmall", "Roam", "RoamFast", "RoamAggro", "RoamSmall", "CeilingRoam",
         "ChangeDestination", "Roaming", "ChaseEnd",
@@ -77,9 +77,9 @@ public static class LurePolicy
     {
         HashSet<string> hunting = kind switch
         {
-            BrainKind.Pack => PackHunting,
-            BrainKind.Shared => SharedHunting,
-            _ => Hunting,
+            BrainKind.Pack => _packHunting,
+            BrainKind.Shared => _sharedHunting,
+            _ => _hunting,
         };
 
         if (hunting.Contains(state))
@@ -92,7 +92,7 @@ public static class LurePolicy
             return LureAction.None;
         }
 
-        if (Free.Contains(state))
+        if (_free.Contains(state))
         {
             return sinceCall >= RepeatCall ? LureAction.Call : LureAction.None;
         }

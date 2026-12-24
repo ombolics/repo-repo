@@ -1,0 +1,115 @@
+name: Release
+
+# Every push to main publishes each mod whose version in thunderstore.toml is not on Thunderstore yet, then tags it
+# <Mod>-v<version> and attaches the zip to a GitHub release. So releasing = bumping the version and merging.
+# "Run workflow" by hand only builds the zips (downloadable from the run), unless "publish" is ticked on main.
+# Needs the repository secret THUNDERSTORE_TOKEN (a Thunderstore team service account token).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to Thunderstore (main branch only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One release at a time, and never cancel an upload half-way.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: tools/check-versions.sh
+      - run: dotnet test RepoMods.Core.slnf --configuration Release
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Only mods listed here are ever published (never ExampleMod or RepoDevTools).
+        mod: [VoiceSwap, BetterUtilities, Events, CustomEnemies]
+    env:
+      MOD: ${{ matrix.mod }}
+      USE_GAMELIBS: "true"
+      # tcli targets an older .NET than the SDK this repo pins.
+      DOTNET_ROLL_FORWARD: Major
+      PUBLISH: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags, for the "changed without a version bump" check
+
+      - id: state
+        run: |
+          version="$(bash tools/release.sh version "$MOD")"
+          published="$(bash tools/release.sh published "$MOD")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
+      - name: Warn when a released mod changed without a version bump
+        if: steps.state.outputs.published == 'true'
+        env:
+          TAG: ${{ matrix.mod }}-v${{ steps.state.outputs.version }}
+        run: |
+          paths=("mods/$MOD" "mods/$MOD.Core")
+          if grep -q MonsterKit "mods/$MOD/$MOD.csproj"; then paths+=(mods/MonsterKit mods/MonsterKit.Core); fi
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && ! git diff --quiet "$TAG" HEAD -- "${paths[@]}"; then
+            echo "::warning::$MOD changed since $TAG but its version did not: nothing is published. Bump the version."
+          else
+            echo "$TAG is already on Thunderstore, nothing to do."
+          fi
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.state.outputs.published == 'false'
+        with:
+          global-json-file: global.json
+
+      - name: Build the package
+        if: steps.state.outputs.published == 'false'
+        run: |
+          dotnet tool install --global tcli --version 0.2.4
+          bash tools/release.sh package "$MOD"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.state.outputs.published == 'false'
+        with:
+          name: ${{ matrix.mod }}-${{ steps.state.outputs.version }}
+          path: artifacts/thunderstore/*.zip
+          if-no-files-found: error
+
+      - name: Publish to Thunderstore
+        if: steps.state.outputs.published == 'false' && env.PUBLISH == 'true'
+        env:
+          TCLI_AUTH_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          VERSION: ${{ steps.state.outputs.version }}
+        run: |
+          if [ -z "$TCLI_AUTH_TOKEN" ]; then
+            echo "::error::The repository secret THUNDERSTORE_TOKEN is not set."
+            exit 1
+          fi
+          tcli publish --config-path "mods/$MOD/thunderstore.toml" --file "artifacts/thunderstore/ombolics-$MOD-$VERSION.zip"
+
+      - name: Tag and create the GitHub release
+        if: steps.state.outputs.published == 'false' && env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.state.outputs.version }}
+        run: |
+          gh release create "$MOD-v$VERSION" "artifacts/thunderstore/ombolics-$MOD-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "$MOD $VERSION" --notes "See mods/$MOD/CHANGELOG.md."
