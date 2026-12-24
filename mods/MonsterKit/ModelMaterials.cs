@@ -7,11 +7,13 @@ namespace MonsterKit;
 /// Gives an imported model materials the game renders correctly. The glTF importer's own shader ("glTF/Unlit", a shader graph)
 /// left a dark, door-shaped hole in the model near doorways in the real game; with the engine's built-in "Standard" shader,
 /// which most of the game's own world uses, the same model rendered fine (checked in game with the F8 probe). The texture is
-/// carried over, everything else keeps the Standard defaults, which is what was tested.
+/// carried over, and so is the gloss of a model that was made for "Standard" already; everything else keeps the Standard
+/// defaults, which is what was tested.
 /// </summary>
 internal static class ModelMaterials
 {
     private const string ShaderName = "Standard";
+    private const string GlossProperty = "_Glossiness";
 
     public static void UseStandardShader(GameObject model)
     {
@@ -35,6 +37,12 @@ internal static class ModelMaterials
         if (texture != null)
         {
             copy.mainTexture = texture;
+        }
+
+        // The default is half glossy, which makes cloth look like foil.
+        if (original.HasProperty(GlossProperty))
+        {
+            copy.SetFloat(GlossProperty, original.GetFloat(GlossProperty));
         }
 
         return copy;

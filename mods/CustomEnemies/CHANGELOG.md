@@ -7,4 +7,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [0.1.0]
 
-- Initial version: the singing Caroler and a test monster.
+- Initial version: the singing Caroler.

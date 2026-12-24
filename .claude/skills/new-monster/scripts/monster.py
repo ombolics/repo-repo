@@ -99,7 +99,7 @@ def rules(file, enum):
             result[state] = result[alias.group(1)]
             continue
         lists = [re.findall(r'"([^"]*)"', part) for part in re.findall(r"new\[\] \{([^}]*)\}", body)]
-        excludes = call == "MatchExcluding" or (file == "SoundBank.cs" and "NoWords" not in body)
+        excludes = call == "MatchExcluding" or (file == "SoundBank.cs" and "nowords" not in body.lower())
         result[state] = (lists[0], lists[1:]) if excludes else ([], lists)
     if len(result) < 8:
         fail(f"could not read the matching rules from {path}: its layout changed, update rules() in {Path(__file__).name}")
@@ -452,6 +452,12 @@ def bundle(args):
         old.unlink()
     (project / asset).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(model, project / asset)
+    for extra in args.extra or []:
+        shutil.copyfile(extra, project / "Assets" / "Monsters" / lower / Path(extra).name)
+    prepare = project / "Assets" / "Editor" / "PrepareMonster.cs"
+    prepare.unlink(missing_ok=True)
+    if args.prepare:
+        shutil.copyfile(args.prepare, prepare)
 
     log, report_file = project / f"{lower}.log", project / f"{lower}-report.json"
     report_file.unlink(missing_ok=True)
@@ -607,6 +613,8 @@ def main():
     sub.add_argument("monster")
     sub.add_argument("model", help=".glb or .fbx")
     sub.add_argument("--height", type=float, help="wanted height in metres; prints the Scale for it")
+    sub.add_argument("--with", dest="extra", action="append", metavar="FILE", help="a file the model needs next to it, such as an .fbx's texture")
+    sub.add_argument("--prepare", metavar="SCRIPT.cs", help="editor script that changes the model first (see models/)")
     sub.add_argument("--no-deploy", action="store_true", help="do not copy it into the game")
     sub.add_argument("--unity", help=unity_help)
     sub.add_argument("--project", help=project_help)

@@ -5,14 +5,15 @@ New monsters for R.E.P.O.
 | Monster | Spawn key (host) | What it does |
 |---|---|---|
 | **Caroler** | `F1` | Wants a song from you, and attacks if you sing badly. Described below |
-| **Test Monster** | `F10` | Chases, punches and throws exploding barrels. For trying out models: [TestMonster.md](Monsters/TestMonster.md) |
 
-`F7` kills whichever is there. `F5`, `F6`, `F9` and `F12` are rendering diagnostics (`[Diagnostics]` in the config).
+`F7` kills it. `F5`, `F6`, `F9` and `F12` are rendering diagnostics (`[Diagnostics]` in the config).
 
 ## The Caroler
 
 A monster that wants a song. The **Caroler** walks up to a player it sees and stands there until that player has sung the song on
-the screen. Sing it well enough and it leaves everybody alone for a while. Sing badly, stay silent or run away, and it attacks.
+the screen. It is tall and thin, bandaged from head to toe with its arms strapped to its body, and wears a Santa hat and a scarf.
+While you sing it sways along. Sing it well enough and it leaves everybody alone for a while. Sing badly, stay silent or run away, and it
+screams, runs after you and headbutts you.
 
 ## Try it
 
@@ -79,6 +80,12 @@ content.
 - Measured for every song with synthetic singing up to 2 semitones off (0.72 and up), another song sung instead (at most 0.48) and a
   Windows text-to-speech voice reading lyrics or chatting (at most 0.50). Real singers have not been measured properly; expect
   lower scores than the synthetic ones.
+
+## Credits
+
+- Model and most animations: based on [The Wrapped](https://codyanka.itch.io/the-wrapped) by codyanka (CC0). Hat, scarf and the
+  listening and dying animations were added for this mod.
+- Sounds: CC0 recordings from OpenGameArt.org, listed with their pages in `monsters/caroler/sounds/SOURCES.txt`.
 
 ## The songs
 

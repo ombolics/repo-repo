@@ -1,6 +1,6 @@
 # Thunderstore CLI (tcli) package definition. The release workflow builds and uploads it (docs/architecture.md, "Releasing").
 # The model bundles under assets/ are only committed when their licence allows redistribution; without them the
-# package is not built.
+# package is not built. The test monster is for development only and stays out.
 
 [config]
 schemaVersion = "0.0.1"
@@ -36,14 +36,6 @@ target = "plugins/monsters/caroler/"
 [[build.copy]]
 source = "./assets/monsters/caroler/sounds"
 target = "plugins/monsters/caroler/sounds/"
-
-[[build.copy]]
-source = "./assets/monsters/testmonster/testmonster"
-target = "plugins/monsters/testmonster/"
-
-[[build.copy]]
-source = "./assets/monsters/testmonster/sounds"
-target = "plugins/monsters/testmonster/sounds/"
 
 [[build.copy]]
 source = "./CHANGELOG.md"
