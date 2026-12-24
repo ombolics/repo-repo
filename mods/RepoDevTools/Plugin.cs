@@ -34,6 +34,7 @@ public sealed class Plugin : BaseUnityPlugin
 
         Settings = new ModConfig(Config);
         gameObject.AddComponent<DebugConsoleUnlock>();
+        gameObject.AddComponent<NextLevelKey>();
 
         _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         _harmony.PatchAll(typeof(Plugin).Assembly);
