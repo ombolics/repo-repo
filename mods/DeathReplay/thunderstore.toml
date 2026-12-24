@@ -9,7 +9,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "ombolics"          # must equal the name of your Thunderstore team
 name = "DeathReplay"             # Thunderstore package name: letters, digits, underscores
-versionNumber = "0.1.0"         # keep equal to <Version> in DeathReplay.csproj (CI checks this)
+versionNumber = "0.1.1"         # keep equal to <Version> in DeathReplay.csproj (CI checks this)
 description = "Films your deaths in third person with sound and voice, and plays them on a screen in the shop. Early prototype."   # max 250 characters
 websiteUrl = "https://github.com/ombolics/repo-repo"
 containsNsfwContent = false
@@ -39,4 +39,4 @@ repository = "https://thunderstore.io"
 communities = ["repo"]
 
 [publish.categories]
-repo = ["mods"]
+repo = ["mods", "ai-generated"]

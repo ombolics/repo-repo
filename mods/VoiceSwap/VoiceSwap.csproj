@@ -13,7 +13,7 @@
       generated MyPluginInfo.PLUGIN_GUID / PLUGIN_NAME / PLUGIN_VERSION constants used by [BepInPlugin].
     -->
     <Product>VoiceSwap</Product>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <BepInExPluginGuid>ombolics.VoiceSwap</BepInExPluginGuid>
     <Description>Monsters speak with custom voice clips: comes with voice packs for several monsters, and loads your own .ogg packs. Client-side, prototype.</Description>
 

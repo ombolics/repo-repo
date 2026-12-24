@@ -13,7 +13,7 @@
       generated MyPluginInfo.PLUGIN_GUID / PLUGIN_NAME / PLUGIN_VERSION constants used by [BepInPlugin].
     -->
     <Product>Events</Product>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <BepInExPluginGuid>ombolics.Events</BepInExPluginGuid>
     <Description>Player-triggered events for R.E.P.O. The first event is the item geyser.</Description>
 

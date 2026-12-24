@@ -82,4 +82,4 @@ Install with a mod manager (Gale / r2modman). Manual install: extract into `BepI
 
 ## Compatibility
 
-Compiled against the installed game (Steam build 26893562). Not play-tested yet.
+Play-tested by the author on R.E.P.O. v0.5.4 (Steam build 26893562).
