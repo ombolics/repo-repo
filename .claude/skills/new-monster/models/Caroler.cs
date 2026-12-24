@@ -10,7 +10,11 @@ using UnityEngine;
 public static class PrepareMonster
 {
     private const float Scale = 1.2f;
-    private const int FramesPerSecond = 24;
+    private const int FramesPerSecond = 30;
+
+    // Metres per second at which the feet stand still on the floor; the same as WalkClipSpeed and RunClipSpeed in the definition.
+    private const float WalkSpeed = 1.5f;
+    private const float RunSpeed = 3.5f;
 
     private static string _folder;
     private static GameObject _model;
@@ -37,8 +41,8 @@ public static class PrepareMonster
         var assets = new List<string>
         {
             Bake("Idle", idle.length, t => Sample(idle, t)),
-            Copy("Walk", Source("walk"), 1f),
-            Copy("Run", Source("run"), 1f),
+            Bake("Walk", 2.7f, t => Stride(idle, Source("walk"), t / 2.7f, 3, WalkSpeed, 2.7f, 0.58f, 0.10f, 0.085f)),
+            Bake("Run", 0.62f, t => Stride(idle, Source("run"), t / 0.62f, 1, RunSpeed, 0.62f, 0.36f, 0.26f, 0.065f)),
             Copy("Attack", Source("attack"), 1f),
             Copy("Notice", Source("scream"), 0.9f / Source("scream").length), // the kit's notice beat lasts 0.8 s
             Copy("Stun", fall, 2f / fall.length), // so long is it knocked out
@@ -76,6 +80,87 @@ public static class PrepareMonster
 
     private static string Copy(string name, AnimationClip clip, float stretch) =>
         Bake(name, clip.length * stretch, t => Sample(clip, t / stretch));
+
+    // The source's own steps are far too short for a monster that covers ground (0.3 m/s), so only its upper body is used. The feet
+    // follow a path that keeps the ball of the foot fixed on the floor while it carries weight.
+    //   part: 0 to 1 through the clip; cycles: left-right pairs in the clip; stance: the share of a cycle a foot is down
+    private static void Stride(AnimationClip idle, AnimationClip upper, float part, int cycles, float speed, float length, float stance, float lift, float width)
+    {
+        Sample(idle, 0f);
+        var legs = new Dictionary<string, Quaternion>();
+        var flat = new Dictionary<string, Quaternion>();
+        var arch = new Dictionary<string, Vector3>();
+        foreach (string side in new[] { ".L", ".R" })
+        {
+            legs["thigh" + side] = Bone("thigh" + side).localRotation;
+            legs["shin" + side] = Bone("shin" + side).localRotation;
+            flat["foot" + side] = Bone("foot" + side).rotation;
+            flat["toe" + side] = Bone("toe" + side).rotation;
+            arch[side] = Bone("foot" + side).position - Bone("toe" + side).position;
+        }
+
+        float ground = Bone("toe.L").position.y;
+        Sample(upper, part * upper.length);
+        foreach (KeyValuePair<string, Quaternion> bone in legs)
+        {
+            Bone(bone.Key).localRotation = bone.Value;
+        }
+
+        float cycle = length / cycles;
+        float half = speed / Scale * cycle * stance / 2f; // how far in front of and behind the body the foot is down
+        float bone1 = Vector3.Distance(Bone("thigh.L").position, Bone("shin.L").position);
+        float bone2 = Vector3.Distance(Bone("shin.L").position, Bone("foot.L").position);
+        float reach = (bone1 + bone2) * 0.985f;
+        float ahead = half + Mathf.Abs(arch[".L"].z);
+        float phase = part * cycles;
+
+        // As high as the legs allow, a little lower whenever a foot lands.
+        Transform torso = Bone("torso");
+        float hip = ground + arch[".L"].y + Mathf.Sqrt((reach * reach) - (ahead * ahead)) - 0.012f + (0.012f * Mathf.Cos(phase * Mathf.PI * 4f));
+        Vector3 middle = (Bone("thigh.L").position + Bone("thigh.R").position) / 2f;
+        torso.position += new Vector3((0.02f * Mathf.Sin(phase * Mathf.PI * 2f)) - middle.x, hip - middle.y, -middle.z);
+
+        foreach (string side in new[] { ".L", ".R" })
+        {
+            float u = Mathf.Repeat(phase + (side == ".L" ? 0f : 0.5f), 1f);
+            float z, y = 0f, heel;
+            if (u < stance)
+            {
+                float s = u / stance;
+                z = half - (2f * half * s);
+                heel = 42f * Mathf.SmoothStep(0f, 1f, (s - 0.55f) / 0.45f);
+            }
+            else
+            {
+                // Leaves and meets the floor at the floor's own speed.
+                float s = (u - stance) / (1f - stance), slope = -2f * half * (1f - stance) / stance;
+                float s2 = s * s, s3 = s2 * s;
+                z = (((2f * s3) - (3f * s2) + 1f) * -half) + ((s3 - (2f * s2) + s) * slope) + (((-2f * s3) + (3f * s2)) * half) + ((s3 - s2) * slope);
+                y = lift * Mathf.Sin(Mathf.PI * s) * Mathf.Sin(Mathf.PI * Mathf.Min(1f, s + 0.15f));
+                heel = 42f * (1f - Mathf.SmoothStep(0f, 1f, s / 0.8f));
+            }
+
+            Quaternion roll = Quaternion.AngleAxis(heel, Vector3.right);
+            var ball = new Vector3(side == ".L" ? -width : width, ground + Mathf.Max(0f, y), z);
+            Vector3 ankle = ball + (roll * arch[side]);
+            Leg(Bone("thigh" + side), Bone("shin" + side), Bone("foot" + side), ankle, bone1, bone2);
+            Bone("foot" + side).rotation = roll * flat["foot" + side];
+            Bone("toe" + side).rotation = Quaternion.AngleAxis(u < stance ? 0f : heel * 0.5f, Vector3.right) * flat["toe" + side];
+        }
+    }
+
+    // Bends the knee forwards so that the ankle lands on the target.
+    private static void Leg(Transform thigh, Transform shin, Transform foot, Vector3 ankle, float bone1, float bone2)
+    {
+        Vector3 line = ankle - thigh.position;
+        float distance = Mathf.Min(line.magnitude, (bone1 + bone2) * 0.999f);
+        Vector3 direction = line.normalized;
+        Vector3 bend = Vector3.ProjectOnPlane(Vector3.forward, direction).normalized;
+        float along = ((bone1 * bone1) - (bone2 * bone2) + (distance * distance)) / (2f * distance);
+        Vector3 knee = thigh.position + (direction * along) + (bend * Mathf.Sqrt(Mathf.Max(0f, (bone1 * bone1) - (along * along))));
+        thigh.rotation = Quaternion.FromToRotation(shin.position - thigh.position, knee - thigh.position) * thigh.rotation;
+        shin.rotation = Quaternion.FromToRotation(foot.position - shin.position, ankle - shin.position) * shin.rotation;
+    }
 
     // It sways to the song, two beats left and right, and nods on each beat.
     private static void Listen(AnimationClip idle, float time)

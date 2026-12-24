@@ -72,12 +72,14 @@ public class SingingJudgeTests
     public void Stopping_half_way_is_attacked()
     {
         float[] samples = VoiceSynth.Sing(_song, (n, _) => n.Midi - 12);
-        Array.Clear(samples, samples.Length / 2, samples.Length / 2);
+        double duration = new SongScorer(_song).Duration;
+        int middle = (int)(duration / 2 * VoiceSynth.Rate);
+        Array.Clear(samples, middle, samples.Length - middle);
 
         SingingJudge judge = VoiceSynth.Perform(_song, samples);
 
         Assert.Equal(Verdict.Attack, judge.Verdict);
-        Assert.InRange(judge.AttackTime, 10, 19.5);
+        Assert.InRange(judge.AttackTime, duration / 2, duration);
     }
 
     private SingingJudge Perform(string name, Func<MelodyNote, double, double> pitch, double delay)

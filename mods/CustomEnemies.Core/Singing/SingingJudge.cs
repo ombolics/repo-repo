@@ -78,7 +78,7 @@ public sealed class SingingJudge
 
         if (songTime >= Scorer.Duration + Tail)
         {
-            Final = Scorer.Score(_frames, 0, Scorer.Duration);
+            Final = ScoreWhole();
             IsFinished = true;
             if (Verdict == Verdict.Listening)
             {
@@ -96,6 +96,17 @@ public sealed class SingingJudge
             Verdict = verdict;
             AttackTime = verdict == Verdict.Attack ? songTime : double.NaN;
         }
+    }
+
+    // A song is short enough to be over before the patience is: whoever sings only one half must not get away with it.
+    private SongScore ScoreWhole()
+    {
+        SongScore whole = Scorer.Score(_frames, 0, Scorer.Duration);
+        double middle = Scorer.Duration / 2;
+        double weaker = System.Math.Min(
+            Scorer.Score(_frames, 0, middle).Score,
+            Scorer.Score(_frames, middle, Scorer.Duration).Score);
+        return whole with { Score = System.Math.Min(whole.Score, 2 * weaker) };
     }
 
     private void Check(double time)

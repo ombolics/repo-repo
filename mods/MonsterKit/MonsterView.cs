@@ -28,7 +28,10 @@ internal sealed class MonsterView
     private readonly Dictionary<string, AnimationClip> _clips = new Dictionary<string, AnimationClip>(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<MonsterState> _warnedMissingClip = new HashSet<MonsterState>();
 
+    private readonly StrideSync _stride = new StrideSync();
+
     private MonsterState? _animKey;
+    private Vector3 _lastPosition;
     private float _flash;
 
     public MonsterView(GameObject model, IEnumerable<AnimationClip> clips, MonsterContext monster, SoundLibrary sounds)
@@ -52,6 +55,7 @@ internal sealed class MonsterView
         _matcher.Override(MonsterState.Stunned, config.StunClip.Value);
         _player = new ClipPlayer(model);
 
+        _lastPosition = _transform.position;
         PlayFor(MonsterState.Idle);
     }
 
@@ -76,8 +80,10 @@ internal sealed class MonsterView
         if (_animKey != key || rotateIdle)
         {
             PlayFor(key);
+            _stride.Restart(tick.MoveSpeed);
         }
 
+        FollowTheGround(key, deltaTime);
         _audio.Update(tick, moving, deltaTime, _transform);
         UpdateFlash(deltaTime);
     }
@@ -99,6 +105,20 @@ internal sealed class MonsterView
                 return true;
             default:
                 return false;
+        }
+    }
+
+    private void FollowTheGround(MonsterState key, float deltaTime)
+    {
+        Vector3 step = _transform.position - _lastPosition;
+        _lastPosition = _transform.position;
+        step.y = 0f;
+
+        bool runs = key == MonsterState.Chase || key == MonsterState.BackAway;
+        float clipSpeed = runs ? _config.RunClipSpeed.Value : _config.WalkClipSpeed.Value;
+        if (IsWalkingState(key) && clipSpeed > 0f)
+        {
+            _player.SetSpeed(_stride.Update(step.magnitude, deltaTime, clipSpeed));
         }
     }
 

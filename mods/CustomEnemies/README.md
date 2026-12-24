@@ -48,7 +48,7 @@ asset is part of the mod. Where the HUD is missing or hidden (main menu) it uses
 - **Lyrics**: the current syllable is orange, sung ones are grey.
 - **Note lane**: white bars are the tune and scroll past the orange line. Your voice is the trail over them (green = right note,
   red = wrong). Any key is fine: your voice is moved into the tune's key.
-- **Meter**: the score of the last 6 seconds (the whole song at the end), with the threshold as a white mark. The thin line under it
+- **Meter**: the score of the last 6 seconds (the whole song at the end, where both halves count), with the threshold as a white mark. The thin line under it
   moves with your microphone; if no voice can arrive, for example while muted, a red text says so.
 - **Verdict**: `KEEP SINGING`, `WRONG SONG!` with the seconds left, `ATTACK!` once the score stays under the threshold for `Patience`
   seconds, or `SPARED`. In practice the panel keeps scoring after an attack, so that the final result can be compared.
@@ -77,9 +77,8 @@ content.
 - Only the melody and rhythm are checked, not the words: humming the tune passes.
 - The monster is the kit's own kind (see `mods/MonsterKit`), not one of the game's enemies: only the spawn key brings it by default
   (`AutoSpawn` changes that), and it cannot be grabbed.
-- Measured for every song with synthetic singing up to 2 semitones off (0.72 and up), another song sung instead (at most 0.48) and a
-  Windows text-to-speech voice reading lyrics or chatting (at most 0.50). Real singers have not been measured properly; expect
-  lower scores than the synthetic ones.
+- Tested for every song with synthetic singing: sloppy singing of the right song is spared; another song, a single droning note or
+  only half of the song is not. Real singers have hardly been measured; expect lower scores than the synthetic ones.
 
 ## Credits
 
@@ -89,7 +88,7 @@ content.
 
 ## The songs
 
-Each start picks a random song, never the same one twice in a row. Turn songs off one by one in the `[Songs]` config section.
+Each song is one short verse or chorus, 9 to 16 seconds long. Each start picks a random song, never the same one twice in a row. Turn songs off one by one in the `[Songs]` config section.
 
 | Id | Song | Rights |
 |---|---|---|

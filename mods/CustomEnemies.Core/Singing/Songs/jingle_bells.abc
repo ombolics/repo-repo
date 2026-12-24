@@ -1,16 +1,12 @@
 % Chorus of "Jingle Bells" (James Pierpont, 1857; composer died 1893, public domain).
 % Notes and lyrics adapted from https://pages.cpsc.ucalgary.ca/~bdstephe/217_F26/jingle_bells_with_lyrics.abc
-% (verse dropped, the pick-up "hey" note turned into a rest).
+% (verse and first half of the chorus's repeat dropped, the pick-up "hey" note turned into a rest).
 X:1
 T:Jingle Bells
 C:James Pierpont
 L:1/4
 Q:200
 K:C
-e e e2 | e e e2 | e g c3/2 d1/2 | e4 |
-w: Jin-gle bells, Jin-gle bells, Jin-gle all the way!
-f f f3/2 f1/2 | f e e e1/2 e1/2 | e d d e | d2 z2 |
-w: Oh what fun it is to ride in a one-horse o-pen sleigh.
 e e e2 | e e e2 | e g c3/2 d1/2 | e4 |
 w: Jin-gle bells, Jin-gle bells, Jin-gle all the way!
 f f f3/2 f1/2 | f e e e1/2 e1/2 | g g f d | c4 |

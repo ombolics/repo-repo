@@ -95,6 +95,7 @@ public sealed class SongScorer
     {
         var reference = new List<double>(last - first);
         var offsets = new List<double>(last - first);
+        var voice = new List<double>(last - first);
         int expected = 0;
         for (int i = first; i < last; i++)
         {
@@ -109,6 +110,7 @@ public sealed class SongScorer
             {
                 reference.Add(_reference[i]);
                 offsets.Add(heard - _reference[i]);
+                voice.Add(heard);
             }
         }
 
@@ -140,11 +142,33 @@ public sealed class SongScorer
         accuracy /= offsets.Count;
         double coverage = (double)offsets.Count / expected;
         double contour = Contour(reference, offsets);
+        if (!double.IsNaN(contour) && Spread(voice) < Spread(reference) / 2)
+        {
+            // Droning on one note: only the forgiven octaves made it look like the tune.
+            contour = 0;
+        }
 
         // While the tune itself stays on one note (the first bars of Jingle Bells) there is no contour to judge.
         double fit = double.IsNaN(contour) ? accuracy : (accuracy + contour) / 2;
         double score = Math.Min(1, coverage / FullCoverage) * fit;
         return new SongScore(score, coverage, accuracy, double.IsNaN(contour) ? 0 : contour, key, lag);
+    }
+
+    private static double Spread(List<double> values)
+    {
+        double mean = 0;
+        foreach (double value in values)
+        {
+            mean += value / values.Count;
+        }
+
+        double squares = 0;
+        foreach (double value in values)
+        {
+            squares += (value - mean) * (value - mean);
+        }
+
+        return Math.Sqrt(squares / values.Count);
     }
 
     /// <summary>Correlation between the tune and what was sung (the tune plus the errors), negatives cut to 0.</summary>

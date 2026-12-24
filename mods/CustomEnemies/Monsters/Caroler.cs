@@ -18,6 +18,12 @@ internal static class Caroler
             [nameof(MonsterConfig.BackAwayChance)] = 0f,
             [nameof(MonsterConfig.PunchDamage)] = 35,
 
+            // Its steps are made for these speeds (.claude/skills/new-monster/models/Caroler.cs).
+            [nameof(MonsterConfig.WalkClipSpeed)] = 1.5f,
+            [nameof(MonsterConfig.RunClipSpeed)] = 3.5f,
+            [nameof(MonsterConfig.StepLength)] = 0.68f,
+            [nameof(MonsterConfig.RunStepLength)] = 1.09f,
+
             // Singing is noise too, and it should not come running to every song.
             [nameof(MonsterConfig.HearingFactor)] = 0.5f,
         },

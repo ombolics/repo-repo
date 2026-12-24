@@ -30,6 +30,10 @@ internal sealed class MonsterConfig
         Scale = Bind("Model", "Scale", 1f, "Uniform scale applied to the spawned model.");
         YawOffset = Bind("Model", "YawOffset", 0f,
             "Extra rotation in degrees around the up axis, if the model faces the wrong way.");
+        WalkClipSpeed = Range("Model", "WalkClipSpeed", 0f, 0f, 20f,
+            "Speed (m/s, at the model's scale) for which the walk clip was made. The clip is then played as fast as the monster really " +
+            "moves, so that its feet do not slide. 0 = unknown.");
+        RunClipSpeed = Range("Model", "RunClipSpeed", 0f, 0f, 20f, "The same for the run clip.");
         UseStandardShader = Bind("Model", "UseStandardShader", true,
             "Replaces the model's materials with the engine's Standard shader (same texture). The importer's own unlit shader " +
             "left a dark hole in the model near doorways. Read when the model is spawned.");
@@ -177,6 +181,7 @@ internal sealed class MonsterConfig
             new ConfigDescription("Longest time (seconds) between idle growls.", new AcceptableValueRange<float>(0.5f, 120f)));
         StepLength = Bind("Sound", "StepLength", 1.1f,
             new ConfigDescription("Distance (metres) covered per footstep sound. Smaller = more steps.", new AcceptableValueRange<float>(0.2f, 5f)));
+        RunStepLength = Range("Sound", "RunStepLength", 0f, 0f, 5f, "The same while it runs. 0 = as StepLength.");
         DamageEnabled = Bind("Monster", "DamageEnabled", true,
             "Off: punches are played but never hurt anyone (useful for looking at the animations in peace).");
     }
@@ -212,6 +217,10 @@ internal sealed class MonsterConfig
     public ConfigEntry<float> Scale { get; }
 
     public ConfigEntry<float> YawOffset { get; }
+
+    public ConfigEntry<float> WalkClipSpeed { get; }
+
+    public ConfigEntry<float> RunClipSpeed { get; }
 
     public ConfigEntry<bool> UseStandardShader { get; }
 
@@ -274,6 +283,8 @@ internal sealed class MonsterConfig
     public ConfigEntry<float> IdleSoundMax { get; }
 
     public ConfigEntry<float> StepLength { get; }
+
+    public ConfigEntry<float> RunStepLength { get; }
 
     public ConfigEntry<bool> ThrowEnabled { get; }
 

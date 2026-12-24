@@ -12,6 +12,9 @@ public sealed class MonsterSoundSettings
 
     /// <summary>Distance covered per footstep sound, in metres.</summary>
     public float StepLength { get; set; } = 1.1f;
+
+    /// <summary>The same while running (chasing, backing away). 0 = as <see cref="StepLength"/>.</summary>
+    public float RunStepLength { get; set; }
 }
 
 /// <summary>
@@ -93,13 +96,15 @@ public sealed class MonsterSoundDirector
             }
         }
 
-        if (moving && tick.MoveSpeed > 0f && _settings.StepLength > 0.05f)
+        bool runs = tick.State == MonsterState.Chase || tick.State == MonsterState.BackAway;
+        float stepLength = runs && _settings.RunStepLength > 0f ? _settings.RunStepLength : _settings.StepLength;
+        if (moving && tick.MoveSpeed > 0f && stepLength > 0.05f)
         {
             _stepDistance += tick.MoveSpeed * dt;
-            if (_stepDistance >= _settings.StepLength)
+            if (_stepDistance >= stepLength)
             {
                 cues |= SoundCue.Footstep;
-                _stepDistance %= _settings.StepLength; // one step per frame at most, however long the frame
+                _stepDistance %= stepLength; // one step per frame at most, however long the frame
             }
         }
         else
