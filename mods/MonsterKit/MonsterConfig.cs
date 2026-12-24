@@ -160,6 +160,13 @@ internal sealed class MonsterConfig
             "A killed monster leaves the same valuable as the game's medium monsters, at most 3 per level.");
         AutoSpawn = Bind("Lifecycle", "AutoSpawn", false,
             "It shows up by itself in every level, leaves after a while and comes back, instead of only on the spawn key. Host only.");
+        if (definition.GameEnemy != null)
+        {
+            InRotation = Bind("Lifecycle", "InRotation", true,
+                "The game picks it at random for levels, as often as its own monsters of danger level 2 (at most one per level). " +
+                "Only when every player has the mod. Off: it only comes on the spawn key. Host only.");
+        }
+
         FirstSpawnMin = Range("Lifecycle", "FirstSpawnMin", 60f, 0f, 3600f, "Earliest first visit, seconds after the level starts.");
         FirstSpawnMax = Range("Lifecycle", "FirstSpawnMax", 180f, 0f, 3600f, "Latest first visit.");
         StayMin = Range("Lifecycle", "StayMin", 90f, 5f, 3600f, "Shortest stay in seconds.");
@@ -209,6 +216,9 @@ internal sealed class MonsterConfig
     }
 
     public ConfigEntry<bool> Enabled { get; }
+
+    /// <summary>Only there for monsters with <see cref="MonsterDefinition.GameEnemy"/>.</summary>
+    public ConfigEntry<bool>? InRotation { get; }
 
     public ConfigEntry<string> BundleFile { get; }
 

@@ -165,7 +165,15 @@ public sealed class MonsterBrain
                 break;
             case MonsterState.Leave:
                 _stateTimer -= dt;
-                events.Despawn = senses.Unobserved || _stateTimer <= 0f;
+                if (_settings.LeavesForGood)
+                {
+                    events.Despawn = senses.Unobserved || _stateTimer <= 0f;
+                }
+                else if (senses.AtDestination || _stateTimer <= 0f)
+                {
+                    EnterIdle();
+                }
+
                 break;
             case MonsterState.Attack:
                 TickAttack(dt, targetDistance, ref events);

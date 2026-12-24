@@ -13,7 +13,7 @@ internal static class MonsterFist
     private const float ChestHeight = 1f;
     private const int IgnoreRaycastLayer = 2;
 
-    public static void Strike(Vector3 feet, Vector3 forward, float reach, int damage, float tumbleForce, float tumbleTime)
+    public static void Strike(Vector3 feet, Vector3 forward, float reach, int damage, float tumbleForce, float tumbleTime, Enemy? owner = null)
     {
         // Built inactive: HurtCollider reads its collider and starts checking the moment it becomes active.
         var fist = new GameObject("MonsterKit fist") { layer = IgnoreRaycastLayer };
@@ -27,6 +27,7 @@ internal static class MonsterFist
         sphere.radius = Mathf.Max(0.6f, (reach * 0.5f) + 0.3f);
 
         HurtCollider hurt = fist.AddComponent<HurtCollider>();
+        hurt.enemyHost = owner; // who the game blames for it
         hurt.playerLogic = true;
         hurt.playerKill = false; // the component's default is to kill outright
         hurt.playerDamage = damage;

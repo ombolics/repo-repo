@@ -8,6 +8,9 @@ internal static class Caroler
 {
     public static readonly MonsterDefinition Definition = new MonsterDefinition("Caroler", "Caroler")
     {
+        // As big as the model is; the clip is made for a body that hangs in somebody's beam or lies on the floor.
+        GameEnemy = new GameEnemySettings { Radius = 0.35f, Height = 2.05f, StunClip = "Dangle" },
+
         Defaults =
         {
             [nameof(MonsterConfig.SpawnKey)] = KeyCode.F1,

@@ -2,7 +2,7 @@
 
 New monsters for R.E.P.O.
 
-| Monster | Spawn key (host) | What it does |
+| Monster | Test key (host) | What it does |
 |---|---|---|
 | **Caroler** | `F1` | Wants a song from you, and attacks if you sing badly. Described below |
 
@@ -15,16 +15,21 @@ the screen. It is tall and thin, bandaged from head to toe with its arms strappe
 While you sing it sways along. Sing it well enough and it leaves everybody alone for a while. Sing badly, stay silent or run away, and it
 screams, runs after you and headbutts you.
 
+It turns up by itself: the game may pick it for any level like its own monsters of danger level 2, at most once per level. It has 150
+health and can be hit, shot, blown up, stunned and thrown around like the others. With enough strength (or a friend's help) you can lift
+it with the grab beam; it kicks until you let go, and then it is after you. Killed, it leaves a valuable behind.
+
 ## Try it
 
 1. **Practice:** `F8` starts a song just for you, also in the menu. `F8` again stops or closes it.
-2. **The monster:** in a level, the host presses `F1` to spawn it. `F7` kills it.
+2. **The monster:** in a level, the host presses `F1` to call it right there instead of waiting for it. `F7` kills it.
 
 Use headphones, so that other players' voices and the game do not reach your microphone.
 
 ## In multiplayer
 
-- **Everybody needs the mod.** Models and sounds come with the package.
+- **Everybody needs the mod.** Models and sounds come with the package. If somebody in the room does not have it, the Caroler stays away
+  for everybody, and the game goes on as without the mod.
 - The monster picks **one** player and stays with that one until it is over. Another player who comes closer does not distract it.
 - Only the singer's own microphone counts. It is read on the singer's machine before the voice chat mixes anything, so the others can
   shout as they like. They hear the singer through the game's voice chat as always.
@@ -38,7 +43,7 @@ Use headphones, so that other players' voices and the game do not reach your mic
 | The singer gets further away than 8 m for 2 seconds | attacks the singer |
 | The singer has no microphone, or has it switched off in the game's settings | lets them go |
 | The singer does not have the mod, or the connection stalls for 6 seconds | lets them go |
-| The singer dies or leaves, or somebody knocks the monster out | the song is cancelled |
+| The singer dies or leaves, or somebody knocks the monster out or lifts it | the song is cancelled |
 
 ## What the panel shows
 
@@ -70,13 +75,12 @@ Every finished song also writes a `Result of <song>:` line to `BepInEx/LogOutput
 Changes apply from the next song. In multiplayer the host's song settings count for everyone.
 
 The monster has its own file, `ombolics.CustomEnemies.Caroler.cfg`; the `[Demand]` section holds its distances and the time it stays
-content.
+content. `InRotation` in `[Lifecycle]` = `false` keeps it from turning up by itself (host). A change of `MaxHealth` counts after a restart.
 
 ## Limits
 
 - Only the melody and rhythm are checked, not the words: humming the tune passes.
-- The monster is the kit's own kind (see `mods/MonsterKit`), not one of the game's enemies: only the spawn key brings it by default
-  (`AutoSpawn` changes that), and it cannot be grabbed.
+- Turning up by itself, being lifted and everything in multiplayer have not been played much yet.
 - Tested for every song with synthetic singing: sloppy singing of the right song is spared; another song, a single droning note or
   only half of the song is not. Real singers have hardly been measured; expect lower scores than the synthetic ones.
 

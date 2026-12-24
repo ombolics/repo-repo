@@ -12,4 +12,6 @@ touches the game.
 - **Why source and not a DLL:** two mods with different versions of the kit can be installed side by side.
 - **What it can and cannot do:** [enemy-behaviour-comparison.md](../../docs/game/enemy-behaviour-comparison.md). The settings are
   in `MonsterConfig.cs`; the Test Monster in `mods/CustomEnemies` shows all of it with the defaults.
+- **One of the game's own enemies:** set `GameEnemy` in the definition. It then has a body that can be lifted, and the game picks it for
+  levels; "Two kinds of kit monsters" in the comparison says how.
 - **Host or every client:** the host thinks for the monsters; every player needs the mod and the model files to see them.

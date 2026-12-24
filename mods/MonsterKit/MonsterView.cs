@@ -52,6 +52,7 @@ internal sealed class MonsterView
         _matcher = new ClipMatcher(all.Select(c => new ClipInfo(c.name, c.length)));
         _matcher.Override(MonsterState.Throw, config.ThrowClip.Value);
         _matcher.Override(MonsterState.Notice, config.NoticeClip.Value);
+        _matcher.Override(MonsterState.Stunned, monster.Definition.GameEnemy?.StunClip);
         _matcher.Override(MonsterState.Stunned, config.StunClip.Value);
         _player = new ClipPlayer(model);
 

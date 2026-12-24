@@ -55,7 +55,7 @@ Every monster has a shared `Enemy` component plus small shared behaviour classes
 ## Side by side
 
 "The kit" is `mods/MonsterKit`, which every monster of this repo is made of. The last column is the setting that takes the
-ability away again; `monster.py check <Mod>` of the `new-monster` skill reads this table, so keep its shape.
+ability away again (for a game enemy, `InRotation` instead of `AutoSpawn`); `monster.py check <Mod>` of the `new-monster` skill reads this table, so keep its shape.
 
 | Mechanic | Game's monsters | The kit | Off when |
 |---|---|---|---|
@@ -75,7 +75,8 @@ ability away again; `monster.py check <Mod>` of the `new-monster` skill reads th
 | Hits on the player | hurt collider: damage, tumble, push | yes, the same component | `DamageEnabled` = false |
 | Demanding something before it attacks | no | yes, for monsters whose mod supplies the demand; one player at a time, the others are ignored | `DemandEnabled` = false |
 | Doors and loose objects | physical body, attacks what blocks it | partly: pushes them, but passes through what does not move | `PushObstacles` = false |
-| Coming, staying, leaving | `EnemyParent` timers and the director | own small schedule, off unless a monster asks for it | `AutoSpawn` = false |
+| Grabbed with the beam, lifted, thrown (only as a game enemy) | yes | yes for a game enemy (below); the others have no body | |
+| Coming, staying, leaving | `EnemyParent` timers and the director | a game enemy: the game's own (`InRotation`, danger level 2, one per level); the others: own small schedule, off unless a monster asks for it | `AutoSpawn` = false |
 | Sounds | yes | yes, from files | `SoundsEnabled` = false |
 | Networking | `PhotonView` and RPCs | own Photon events; other players need the mod and the model file | `NetworkEnabled` = false |
 
@@ -99,15 +100,22 @@ read from the monsters' state lists.
 | Hunting in a group | Gnome, Banger | large: several bodies per monster and someone who leads |
 | Holding, carrying or possessing a player | Hidden, Loom, Oogly, Heart Hugger, Spewer, Gambit | large: acts on the player's own machine, must never leave them stuck |
 
-**Needs the game's real enemy components** (`EnemyParent`, `Enemy`, `EnemyRigidbody`, `PhotonView`) on a prefab that every
-player has and that is registered with the game, which is what REPOLib does:
+## Two kinds of kit monsters
 
-- being grabbed with the beam, and being stunned by it
-- the kill camera and the credit for a kill
-- a danger level, a share of the game's own spawn budget, and spawning with the game's schedule
+By default a kit monster is only known to the kit, and what is physical about it is imitated. With `GameEnemy` set in its
+definition it is one of the **game's own enemies** (`GameEnemyKind`, `GameEnemyBody`; the Caroler is one):
 
-That is a different way of building the monster, in the Unity project, not one more feature of the kit. The Core logic would
-carry over; the parts that imitate the game (hurt box, network events, spawn schedule) would be dropped.
+- At the start of a level the kit copies the game's Hidden prefab, which is invisible and has next to nothing of its own, takes off its
+  behaviour, sounds and particles, fits the capsule to our model and registers the copy under `Enemies/Enemy - <Title>`. This is done in
+  a postfix of `LevelGenerator.Start`, because the game empties both prefab pools there, at every level.
+- What it then has from the game: physics body, health, hits, grabbing, stun, falls, death drop, timers, position sync, the credit
+  for a kill. The kit adds brain, model and sounds. The agent on the `Enemy` object walks ahead, the body follows, the model follows the body.
+- `EnemyDirector.PickEnemies` gets an extra `EnemySetup` in the list of danger level 2 (no rarity preset = weight 100).
+- **A player without the prefab is thrown back to the menu by the game** when such an enemy is created (`MultiplayerPool`,
+  `GenerationFailed`). So every player who has the monster says so in a Photon player property, and the host only offers the
+  monster when everybody does.
+- Values of the Hidden prefab (0.5.4, read from the asset file): weight class medium, danger level 2, mass 3, grab force needed 10 (the "2 Player"
+  preset), stunned while grabbed, let go after about 3 s without being lifted, in the level 20 to 40 s plus the pause of 3 to 4 minutes, away for 240 to 300 s.
 
 ## The game's monsters one by one
 

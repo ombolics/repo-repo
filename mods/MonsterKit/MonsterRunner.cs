@@ -42,6 +42,13 @@ internal sealed class MonsterRunner : MonoBehaviour
     /// <summary>The model that is currently spawned, or null. Read by <see cref="MonsterLifecycle"/>.</summary>
     internal GameObject? Instance => _instance;
 
+    /// <summary>Set if this monster is one of the game's enemies; then the game creates it, not this class.</summary>
+    internal GameEnemyKind? Kind { get; set; }
+
+    internal AnimationClip[] Clips => _clips;
+
+    internal SoundLibrary Sounds => _sounds;
+
     private void Update()
     {
         if (!_monster.Config.Enabled.Value)
@@ -60,6 +67,7 @@ internal sealed class MonsterRunner : MonoBehaviour
                 NextClip();
             }
 
+            Kind?.Tick();
             _manualPlayer?.Tick(Time.deltaTime);
         }
         catch (Exception e)
@@ -104,6 +112,12 @@ internal sealed class MonsterRunner : MonoBehaviour
 
         if (_monster.Config.AiEnabled.Value)
         {
+            if (Kind != null)
+            {
+                Kind.Summon(spot, Quaternion.LookRotation(-forward));
+                return;
+            }
+
             SpawnMonster(spot, rotation);
             return;
         }
@@ -126,7 +140,7 @@ internal sealed class MonsterRunner : MonoBehaviour
         }
 
         MonsterController monster = Place(position, rotation).AddComponent<MonsterController>();
-        monster.Initialize(_clips, _monster, _sounds);
+        monster.Initialize(monster.gameObject, _clips, _monster, _sounds, null);
         return monster;
     }
 
@@ -139,7 +153,7 @@ internal sealed class MonsterRunner : MonoBehaviour
         }
 
         MonsterPuppet puppet = Place(position, rotation).AddComponent<MonsterPuppet>();
-        puppet.Initialize(_clips, _monster, _sounds);
+        puppet.Initialize(_clips, _monster, _sounds, null);
         return puppet;
     }
 
@@ -153,7 +167,13 @@ internal sealed class MonsterRunner : MonoBehaviour
             Destroy(_instance);
         }
 
-        GameObject instance = Instantiate(_prefab!, position, rotation);
+        return CreateModel(position, rotation, null);
+    }
+
+    /// <summary>The bare model. <see cref="EnsurePrefab"/> must have succeeded.</summary>
+    internal GameObject CreateModel(Vector3 position, Quaternion rotation, Transform? parent)
+    {
+        GameObject instance = Instantiate(_prefab!, position, rotation, parent);
         _instance = instance;
         instance.transform.localScale = _prefab!.transform.localScale * _monster.Config.Scale.Value;
 
@@ -166,7 +186,7 @@ internal sealed class MonsterRunner : MonoBehaviour
         return instance;
     }
 
-    private bool EnsurePrefab()
+    internal bool EnsurePrefab()
     {
         if (_prefab != null)
         {

@@ -46,6 +46,7 @@ public static class PrepareMonster
             Copy("Attack", Source("attack"), 1f),
             Copy("Notice", Source("scream"), 0.9f / Source("scream").length), // the kit's notice beat lasts 0.8 s
             Copy("Stun", fall, 2f / fall.length), // so long is it knocked out
+            Bake("Dangle", 1.2f, t => Dangle(idle, t)),
             Bake("Listen", 5f, t => Listen(idle, t)),
             Bake("Death", 1.6f, t => Die(fall, t)),
         };
@@ -172,6 +173,27 @@ public static class PrepareMonster
         Turn("chest", Vector3.forward, beat * 5f);
         Turn("head", Vector3.forward, beat * 11f);
         Turn("head", Vector3.right, (nod * 9f) - 14f);
+    }
+
+    // Lifted off the ground, or lying where it was dropped: it kicks and wriggles, its arms are tied. The kit moves the body.
+    private static void Dangle(AnimationClip idle, float time)
+    {
+        Sample(idle, 0f);
+        float turn = time / 1.2f * Mathf.PI * 2f;
+        Turn("spine", Vector3.right, 6f + (Mathf.Sin(turn * 2f) * 6f));
+        Turn("spine", Vector3.forward, Mathf.Sin(turn) * 9f);
+        Turn("chest", Vector3.up, Mathf.Cos(turn) * 12f);
+        foreach (string side in new[] { ".L", ".R" })
+        {
+            float half = side == ".L" ? 0f : Mathf.PI;
+            float kick = Mathf.Sin((turn * 2f) + half);
+            Turn("thigh" + side, Vector3.right, -22f + (kick * 26f));
+            Turn("shin" + side, Vector3.right, 38f + (Mathf.Sin((turn * 2f) + half - 1.1f) * 28f));
+            Turn("foot" + side, Vector3.right, 25f);
+        }
+
+        Turn("head", Vector3.up, Mathf.Sin(turn * 2f) * 16f);
+        Turn("head", Vector3.right, -8f);
     }
 
     // The first part of the source's fall, then its upper body drops back to the floor and it lies still.
