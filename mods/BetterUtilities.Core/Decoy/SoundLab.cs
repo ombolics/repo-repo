@@ -13,7 +13,7 @@ public static class SoundLab
     public const int SampleRate = 22050;
 
     // Three resonances of the voice per vowel, in Hz.
-    private static readonly float[][] Vowels =
+    private static readonly float[][] _vowels =
     {
         new[] { 750f, 1250f, 2600f }, // a
         new[] { 420f, 2100f, 2800f }, // e
@@ -88,8 +88,8 @@ public static class SoundLab
         float basePitch = 260f + (90f * (float)random.NextDouble());
         for (int s = 0; s < syllables; s++)
         {
-            float[] vowel = Vowels[random.Next(Vowels.Length)];
-            float[] next = Vowels[random.Next(Vowels.Length)];
+            float[] vowel = _vowels[random.Next(_vowels.Length)];
+            float[] next = _vowels[random.Next(_vowels.Length)];
             float from = basePitch * (0.85f + (0.5f * (float)random.NextDouble()));
             float to = from * (s == syllables - 1 ? 1.45f : 0.8f + (0.4f * (float)random.NextDouble()));
             AddSyllable(buffer, at, lengths[s], vowel, next, from, to);

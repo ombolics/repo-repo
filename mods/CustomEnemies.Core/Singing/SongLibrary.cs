@@ -10,10 +10,10 @@ namespace CustomEnemies.Core.Singing;
 public static class SongLibrary
 {
     private const string Extension = ".abc";
-    private static readonly Lazy<IReadOnlyList<Melody>> Loaded = new(Load);
+    private static readonly Lazy<IReadOnlyList<Melody>> _loaded = new(Load);
 
     /// <summary>All songs, ordered by <see cref="Melody.Id"/>.</summary>
-    public static IReadOnlyList<Melody> All => Loaded.Value;
+    public static IReadOnlyList<Melody> All => _loaded.Value;
 
     /// <summary>The song with the given id (its file name without extension).</summary>
     public static Melody Get(string id) => All.First(song => song.Id == id);

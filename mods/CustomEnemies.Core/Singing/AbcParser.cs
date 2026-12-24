@@ -10,8 +10,8 @@ namespace CustomEnemies.Core.Singing;
 /// </summary>
 public static class AbcParser
 {
-    // Semitones above C for the letters A to G.
-    private static readonly int[] Semitones = { 9, 11, 0, 2, 4, 5, 7 };
+    // _semitones above C for the letters A to G.
+    private static readonly int[] _semitones = { 9, 11, 0, 2, 4, 5, 7 };
 
     public static Melody Parse(string text, string id = "")
     {
@@ -91,7 +91,7 @@ public static class AbcParser
             if (!rest)
             {
                 // ABC: "C" is middle C (MIDI 60), "c" the octave above.
-                midi = 60 + Semitones[upper - 'A'] + accidental + (c == upper ? 0 : 12);
+                midi = 60 + _semitones[upper - 'A'] + accidental + (c == upper ? 0 : 12);
                 for (; i < row.Length && row[i] is ',' or '\''; i++)
                 {
                     midi += row[i] == ',' ? -12 : 12;

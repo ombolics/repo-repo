@@ -11,7 +11,7 @@ namespace MonsterKit.Core;
 /// </summary>
 public sealed class SoundBank
 {
-    private static readonly SoundCue[] SingleCues =
+    private static readonly SoundCue[] _singleCues =
     {
         SoundCue.Idle, SoundCue.Alert, SoundCue.Footstep, SoundCue.AttackSwing,
         SoundCue.PunchHit, SoundCue.ThrowStart, SoundCue.ThrowRelease, SoundCue.Death,
@@ -31,19 +31,19 @@ public sealed class SoundBank
             .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        _candidates[SoundCue.Idle] = Match(all, NoWords, new[] { "idle", "growl", "breath", "grunt", "mumble" }, new[] { "ambient", "voice" });
-        _candidates[SoundCue.Alert] = Match(all, NoWords, new[] { "alert", "roar", "scream", "shout", "aggro", "notice", "spot" }, new[] { "growl" });
-        _candidates[SoundCue.Footstep] = Match(all, NoWords, new[] { "step", "foot" }, new[] { "walk", "stomp" });
+        _candidates[SoundCue.Idle] = Match(all, _noWords, new[] { "idle", "growl", "breath", "grunt", "mumble" }, new[] { "ambient", "voice" });
+        _candidates[SoundCue.Alert] = Match(all, _noWords, new[] { "alert", "roar", "scream", "shout", "aggro", "notice", "spot" }, new[] { "growl" });
+        _candidates[SoundCue.Footstep] = Match(all, _noWords, new[] { "step", "foot" }, new[] { "walk", "stomp" });
         _candidates[SoundCue.AttackSwing] = Match(all, new[] { "hit", "impact" }, new[] { "swing", "whoosh", "swipe", "swoosh" }, new[] { "attack", "punch" });
         _candidates[SoundCue.PunchHit] = Match(all, new[] { "swing", "whoosh", "swipe", "swoosh" }, new[] { "hit", "impact", "smack", "thud", "slap" }, new[] { "punch" });
         _candidates[SoundCue.ThrowStart] = Match(all, new[] { "release", "launch" }, new[] { "throw", "grunt", "effort", "cast" });
-        _candidates[SoundCue.ThrowRelease] = Match(all, NoWords, new[] { "release", "launch", "toss" }, new[] { "whoosh", "swoosh" });
-        _candidates[SoundCue.Hurt] = Match(all, NoWords, new[] { "hurt", "pain", "stun" }, new[] { "groan", "scream" }, new[] { "growl" });
-        _candidates[SoundCue.Death] = Match(all, NoWords, new[] { "death", "die", "dead" }, new[] { "pain", "groan" });
+        _candidates[SoundCue.ThrowRelease] = Match(all, _noWords, new[] { "release", "launch", "toss" }, new[] { "whoosh", "swoosh" });
+        _candidates[SoundCue.Hurt] = Match(all, _noWords, new[] { "hurt", "pain", "stun" }, new[] { "groan", "scream" }, new[] { "growl" });
+        _candidates[SoundCue.Death] = Match(all, _noWords, new[] { "death", "die", "dead" }, new[] { "pain", "groan" });
     }
 
     /// <summary>Cues for which no file fits; worth a line in the log so that the person adding sounds knows what is silent.</summary>
-    public IReadOnlyList<SoundCue> Missing => SingleCues.Where(c => _candidates[c].Length == 0).ToArray();
+    public IReadOnlyList<SoundCue> Missing => _singleCues.Where(c => _candidates[c].Length == 0).ToArray();
 
     /// <summary>The file name (without extension, as given) for a single cue, or null if none fits. Combined flags give null.</summary>
     public string? Pick(SoundCue cue)
@@ -66,7 +66,7 @@ public sealed class SoundBank
         return chosen;
     }
 
-    private static readonly string[] NoWords = Array.Empty<string>();
+    private static readonly string[] _noWords = Array.Empty<string>();
 
     private static string[] Match(string[] names, string[] excluded, params string[][] tiers)
     {

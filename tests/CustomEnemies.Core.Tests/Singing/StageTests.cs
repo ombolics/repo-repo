@@ -7,14 +7,14 @@ namespace CustomEnemies.Core.Tests.Singing;
 
 public class StageTests
 {
-    private static readonly StageStart Start = new(7, 3, "kis_karacsony", 1f, 0.55f, 3f);
+    private static readonly StageStart _start = new(7, 3, "kis_karacsony", 1f, 0.55f, 3f);
 
     [Fact]
     public void Messages_survive_the_network()
     {
         VoiceBatch batch = VoiceBatch.Of(7, 1.23, MicrophoneState.Muted, new[] { new PitchFrame(1.2, 60.5, 0.1), new PitchFrame(1.225, double.NaN, 0) });
 
-        Assert.Equal(Start, StageMessage.Decode(Start.Encode()));
+        Assert.Equal(_start, StageMessage.Decode(_start.Encode()));
         Assert.Equal(new StageOver(7, StageEnd.Spared), StageMessage.Decode(new StageOver(7, StageEnd.Spared).Encode()));
         var read = Assert.IsType<VoiceBatch>(StageMessage.Decode(batch.Encode()));
         Assert.Equal(batch.Time, read.Time);
@@ -25,7 +25,7 @@ public class StageTests
     [Fact]
     public void Malformed_messages_are_ignored()
     {
-        byte[] start = Start.Encode();
+        byte[] start = _start.Encode();
         byte[] batch = VoiceBatch.Of(7, 1, MicrophoneState.Working, new[] { new PitchFrame(1, 60, 0.1) }).Encode();
 
         Assert.Null(StageMessage.Decode(null));
@@ -36,8 +36,8 @@ public class StageTests
             Assert.Null(StageMessage.Decode(batch.Take(length).ToArray()));
         }
 
-        Assert.Null(StageMessage.Decode((Start with { Tempo = 0f }).Encode()));
-        Assert.Null(StageMessage.Decode((Start with { Threshold = float.NaN }).Encode()));
+        Assert.Null(StageMessage.Decode((_start with { Tempo = 0f }).Encode()));
+        Assert.Null(StageMessage.Decode((_start with { Threshold = float.NaN }).Encode()));
         Assert.Null(StageMessage.Decode((new StageOver(7, (StageEnd)9)).Encode()));
         Assert.Null(StageMessage.Decode(VoiceBatch.Of(7, double.PositiveInfinity, MicrophoneState.Working, Array.Empty<PitchFrame>()).Encode()));
     }
@@ -47,8 +47,8 @@ public class StageTests
     [InlineData(double.NaN, StageEnd.Attack)]
     public void Every_machine_reaches_the_same_result(double key, StageEnd expected)
     {
-        Performance singer = Performance.Begin(Start, 0)!;
-        Performance other = Performance.Begin(Start, 0)!;
+        Performance singer = Performance.Begin(_start, 0)!;
+        Performance other = Performance.Begin(_start, 0)!;
         float[] sound = VoiceSynth.Sing(singer.Song, (n, _) => double.IsNaN(key) ? 50 : n.Midi + key, delay: 0.2);
         var tracker = new PitchTracker(VoiceSynth.Rate);
         const int Chunk = VoiceSynth.Rate / 10;
@@ -81,11 +81,11 @@ public class StageTests
     [Fact]
     public void A_singer_who_cannot_be_heard_for_technical_reasons_is_let_go()
     {
-        Performance silent = Performance.Begin(Start, 100)!;
+        Performance silent = Performance.Begin(_start, 100)!;
         Assert.Null(silent.Outcome(105));
         Assert.Equal(StageEnd.Spared, silent.Outcome(107));
 
-        Performance without = Performance.Begin(Start, 100)!;
+        Performance without = Performance.Begin(_start, 100)!;
         without.Hear(VoiceBatch.Of(7, -2, MicrophoneState.Missing, Array.Empty<PitchFrame>()), 101);
         Assert.Equal(StageEnd.Spared, without.Outcome(101));
     }
@@ -93,7 +93,7 @@ public class StageTests
     [Fact]
     public void A_muted_singer_is_attacked()
     {
-        Performance muted = Performance.Begin(Start, 0)!;
+        Performance muted = Performance.Begin(_start, 0)!;
         for (float t = 0; t < 8; t += 0.1f)
         {
             muted.Hear(VoiceBatch.Of(7, t, MicrophoneState.Muted, Array.Empty<PitchFrame>()), t);
@@ -105,6 +105,6 @@ public class StageTests
     [Fact]
     public void An_unknown_song_is_refused()
     {
-        Assert.Null(Performance.Begin(Start with { SongId = "nope" }, 0));
+        Assert.Null(Performance.Begin(_start with { SongId = "nope" }, 0));
     }
 }
