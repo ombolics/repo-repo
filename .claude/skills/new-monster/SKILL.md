@@ -8,7 +8,7 @@ description: Adds a playable monster to a R.E.P.O. mod, usually one that already
 The **kit** is `mods/MonsterKit` (+ `.Core`, + tests): everything a monster can do, compiled into each mod that imports it. A
 monster is one small **definition** file in its mod, `mods/<Mod>/Monsters/<Monster>.cs`, that says how it differs from the kit's
 medium monster, plus its model and sounds. A mod can have any number of them. They live in
-`mods/CustomEnemies` unless the user says otherwise; its `TestMonster` is the kit's test bed.
+`mods/ExoticEnemies` unless the user says otherwise; its `TestMonster` is the kit's test bed.
 
 What the kit can do, what the game's own monsters can do, and the difference between the two is one document:
 `docs/game/enemy-behaviour-comparison.md`, called **the comparison** here.
