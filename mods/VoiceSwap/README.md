@@ -1,17 +1,19 @@
 # VoiceSwap
 
-**Prototype.** The Huntsman says what you want: when it notices you, gets hurt, dies or gives up, it plays your own
-`.ogg` voice clips instead of its vanilla sounds. Shots and impacts stay vanilla so the danger stays readable.
+**Prototype.** Monsters say what you want: when one notices you, gets hurt, dies or gives up, it plays `.ogg` voice clips
+instead of its vanilla sounds. Shots and impacts stay vanilla so the danger stays readable.
 
 ## Features
 
-- Replaces the sounds of enemies (Huntsman, Chef, Trudge, Gnome, Banger in the bundled test packs) with your own `.ogg` clips.
+- Replaces the sounds of enemies (Huntsman, Chef, Trudge, Gnome, Banger in the included packs) with `.ogg` clips.
 - Any enemy sound slot can be targeted from a text file: no code needed.
 - Client-side: only the player who installs it hears the clips.
 
 ## Voice packs
 
-A pack is a folder under `BepInEx/config/VoiceSwap/` with a `pack.txt` and `.ogg` files (Ogg Vorbis, ASCII file names):
+The package comes with a few packs, so installing the mod is enough. To skip one, list it in `General.DisabledPacks`.
+
+To make your own, create a folder under `BepInEx/config/VoiceSwap/` with a `pack.txt` and `.ogg` files (Ogg Vorbis, ASCII file names):
 
 ```
 # Brandon -> Huntsman
@@ -21,7 +23,8 @@ EnemyHunter.soundHurt         = kalacskepu
 
 One rule per line: `ComponentType.soundField = clip, clip` (clip = file name without `.ogg`; several clips = random pick).
 Type and field names are the game's own (see `docs/game/enemies.md` in the repository). If two packs set the same slot,
-the pack whose folder name comes first alphabetically wins and the other is logged. Clips are not part of this mod.
+your own packs win over installed ones, then the folder name that comes first alphabetically; the other is logged. Your own
+pack also replaces an installed pack of the same name. Other packages can ship packs as `voicepacks/<name>/pack.txt`.
 
 The Banger's `EnemyBangAnim.soundDeathVO` is also played when it blows itself up, which the game itself does not do.
 
@@ -37,7 +40,7 @@ Settings are created on first launch in `BepInEx/config/ombolics.VoiceSwap.cfg`.
 | Setting | Default | Description |
 |---|---|---|
 | `General.Enabled` | `true` | Master switch for the mod. |
-| `General.PacksFolder` | `BepInEx/config/VoiceSwap` | Folder whose sub-folders are packs. |
+| `General.PacksFolder` | `BepInEx/config/VoiceSwap` | Folder whose sub-folders are your own packs. |
 | `General.DisabledPacks` | empty | Comma-separated pack folder names to skip. |
 | `General.VoiceVolume` | `1` | Multiplier on the vanilla volume of each replaced slot (capped at 1). |
 | `Prototype.AimGlobal` | `Vanilla` | Huntsman only: what its global aim layer does (`Vanilla`, `Silent`, `Voice`). |

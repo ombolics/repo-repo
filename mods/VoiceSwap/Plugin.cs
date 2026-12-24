@@ -32,7 +32,7 @@ public sealed class Plugin : BaseUnityPlugin
 
         if (ModRules.IsActive(Settings.Enabled.Value))
         {
-            StartCoroutine(Voices.VoicePacks.LoadAll(Settings.PacksFolder.Value, Settings.DisabledPackSet()));
+            StartCoroutine(Voices.VoicePacks.LoadAll(Settings.PacksFolder.Value, Paths.PluginPath, Settings.DisabledPackSet()));
         }
 
         gameObject.AddComponent<Testing.SpawnMenuRunner>();

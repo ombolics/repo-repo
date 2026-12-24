@@ -1,0 +1,5 @@
+# Shrek -> Trudge (prefab "Slow Walker", class EnemySlowWalkerAnim)
+EnemySlowWalkerAnim.sfxNoticeVoice        = kurvakat_jottem
+EnemySlowWalkerAnim.sfxAttackBuildupVoice = ha_nem_kapom, nem_gumizok
+EnemySlowWalkerAnim.sfxHurt               = a_kecskevel
+EnemySlowWalkerAnim.sfxDeath              = ugy_meg

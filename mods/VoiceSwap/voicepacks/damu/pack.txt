@@ -1,0 +1,4 @@
+# Damu Roland -> Chef (prefab "Tumbler", class EnemyTumblerAnim)
+EnemyTumblerAnim.sfxNotice = reggel_ota_fozok, nahogymar
+EnemyTumblerAnim.sfxHurt   = 7kor_pucoltam
+EnemyTumblerAnim.sfxDeath  = ciganyok

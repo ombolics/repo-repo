@@ -10,7 +10,7 @@ schemaVersion = "0.0.1"
 namespace = "ombolics"          # must equal the name of your Thunderstore team
 name = "VoiceSwap"             # Thunderstore package name: letters, digits, underscores
 versionNumber = "0.1.0"         # keep equal to <Version> in VoiceSwap.csproj (CI checks this)
-description = "Replaces Huntsman sound events with your own .ogg voice clips. Client-side, prototype."   # max 250 characters
+description = "Monsters speak with custom voice clips: comes with voice packs for several monsters, and loads your own .ogg packs. Client-side, prototype."   # max 250 characters
 websiteUrl = "https://github.com/ombolics/repo-repo"
 containsNsfwContent = false
 
@@ -29,6 +29,10 @@ target = "plugins/"
 [[build.copy]]
 source = "./bin/Release/netstandard2.1/VoiceSwap.Core.dll"
 target = "plugins/"
+
+[[build.copy]]
+source = "./voicepacks"
+target = "plugins/voicepacks/"
 
 [[build.copy]]
 source = "./CHANGELOG.md"
