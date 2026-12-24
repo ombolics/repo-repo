@@ -9,7 +9,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "ombolics"          # must equal the name of your Thunderstore team
 name = "Events"             # Thunderstore package name: letters, digits, underscores
-versionNumber = "0.1.0"         # keep equal to <Version> in Events.csproj (CI checks this)
+versionNumber = "0.1.1"         # keep equal to <Version> in Events.csproj (CI checks this)
 description = "Player-triggered events for R.E.P.O. First event: the item geyser - catch the erupting loot in your carts before time runs out, or monsters come."
 websiteUrl = "https://github.com/ombolics/repo-repo"
 containsNsfwContent = false
@@ -39,4 +39,4 @@ repository = "https://thunderstore.io"
 communities = ["repo"]
 
 [publish.categories]
-repo = ["mods"]
+repo = ["mods", "ai-generated"]

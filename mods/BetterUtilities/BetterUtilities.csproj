@@ -13,7 +13,7 @@
       generated MyPluginInfo.PLUGIN_GUID / PLUGIN_NAME / PLUGIN_VERSION constants used by [BepInPlugin].
     -->
     <Product>Better Utilities</Product>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <BepInExPluginGuid>ombolics.BetterUtilities</BepInExPluginGuid>
     <Description>Small extra abilities for everyone: a noisy wind-up decoy that lures monsters away, and a bridge and a tower that pop up for 20 seconds.</Description>
 

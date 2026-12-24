@@ -13,7 +13,7 @@
       generated MyPluginInfo.PLUGIN_GUID / PLUGIN_NAME / PLUGIN_VERSION constants used by [BepInPlugin].
     -->
     <Product>DeathReplay</Product>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <BepInExPluginGuid>ombolics.DeathReplay</BepInExPluginGuid>
     <Description>Films every death from behind and plays the clips on a screen in the shop.</Description>
 

@@ -9,7 +9,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "ombolics"          # must equal the name of your Thunderstore team
 name = "VoiceSwap"             # Thunderstore package name: letters, digits, underscores
-versionNumber = "0.1.0"         # keep equal to <Version> in VoiceSwap.csproj (CI checks this)
+versionNumber = "0.1.1"         # keep equal to <Version> in VoiceSwap.csproj (CI checks this)
 description = "Monsters speak with custom voice clips: comes with voice packs for several monsters, and loads your own .ogg packs. Client-side, prototype."   # max 250 characters
 websiteUrl = "https://github.com/ombolics/repo-repo"
 containsNsfwContent = false
@@ -43,4 +43,4 @@ repository = "https://thunderstore.io"
 communities = ["repo"]
 
 [publish.categories]
-repo = ["mods"]
+repo = ["mods", "clientside", "ai-generated"]

@@ -9,7 +9,7 @@
     <RootNamespace>ExoticEnemies</RootNamespace>
 
     <Product>Exotic Enemies</Product>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <BepInExPluginGuid>ombolics.ExoticEnemies</BepInExPluginGuid>
     <Description>New monsters, among them the Caroler, who wants a song.</Description>
 

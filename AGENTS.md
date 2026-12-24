@@ -207,6 +207,9 @@ decompiled code or the DLLs. After a game update check
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
 
+- Thunderstore moderators rejected all five mods (2026-12-24): "test your mods before upload, and use the AI Generated category" ->
+  keep `ai-generated` in `[publish.categories]` of every `thunderstore.toml`, and do not release a mod version that nobody has
+  played in the game. A rejected package is only reinstated by Thunderstore support.
 - A TextMeshPro text in the HUD font (Teko) stayed invisible without any error: with `TextOverflowModes.Ellipsis` a line higher
   than its box is dropped whole (`textInfo.characterCount` is 0) -> make the box at least 1.6 x the font size high.
 - Releases are compiled against GameLibs (0.4.4), which can be older than the game (0.5.4): `ParticleScriptExplosion.Spawn`

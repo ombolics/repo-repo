@@ -9,7 +9,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "ombolics"          # must equal the name of your Thunderstore team
 name = "BetterUtilities"             # Thunderstore package name: letters, digits, underscores
-versionNumber = "0.2.0"         # keep equal to <Version> in BetterUtilities.csproj (CI checks this)
+versionNumber = "0.2.1"         # keep equal to <Version> in BetterUtilities.csproj (CI checks this)
 description = "Small extra abilities for everyone: a noisy wind-up decoy that pulls monsters off you, and a bridge and a tower that pop up for 20 seconds. Needed by the host and every player."
 websiteUrl = "https://github.com/ombolics/repo-repo"
 containsNsfwContent = false
@@ -39,4 +39,4 @@ repository = "https://thunderstore.io"
 communities = ["repo"]
 
 [publish.categories]
-repo = ["mods"]
+repo = ["mods", "ai-generated"]
