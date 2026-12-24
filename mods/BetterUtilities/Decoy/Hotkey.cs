@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -11,8 +12,7 @@ namespace BetterUtilities.Decoy;
 /// </summary>
 internal static class Hotkey
 {
-    private static KeyCode _cachedCode = KeyCode.None;
-    private static Key _cachedKey = Key.None;
+    private static readonly Dictionary<KeyCode, Key> _known = new();
 
     public static bool WentDown(KeyCode code) => Control(code)?.wasPressedThisFrame == true;
 
@@ -28,13 +28,13 @@ internal static class Hotkey
             return null;
         }
 
-        if (code != _cachedCode)
+        if (!_known.TryGetValue(code, out Key key))
         {
-            _cachedKey = Translate(code);
-            _cachedCode = code;
+            key = Translate(code);
+            _known[code] = key;
         }
 
-        return _cachedKey == Key.None ? null : keyboard[_cachedKey];
+        return key == Key.None ? null : keyboard[key];
     }
 
     // KeyCode and Key share most names (F9, A, Space); the digit rows are the main difference.
@@ -55,7 +55,7 @@ internal static class Hotkey
             return key;
         }
 
-        Plugin.Log.LogWarning($"Key {code} has no Input System equivalent; the decoy cannot be thrown with it.");
+        Plugin.Log.LogWarning($"Key {code} has no Input System equivalent; it cannot be used.");
         return Key.None;
     }
 }

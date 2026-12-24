@@ -11,6 +11,29 @@ namespace BetterUtilities.Decoy;
 /// </summary>
 internal sealed class DecoyRunner : MonoBehaviour
 {
+    // The toy's head. Letters: see AbilityHud.
+    private static readonly string[] Icon =
+    {
+        ".........ll.....",
+        "........llll....",
+        ".........ll.....",
+        ".........s......",
+        "....rrrrrsrr....",
+        "...rrrrrrrrrr...",
+        "..rrwwwrrwwwrr..",
+        "..rwwkwrwwkwwr..",
+        "..rwwwwrwwwwwr..",
+        "..drwwrrrwwwrd..",
+        "..ssssssssssss..",
+        "...kkkkkkkkkk...",
+        "..ssssssssssss..",
+        ".crrrrrrrrrrrrc.",
+        "ccrccccccccccrcc",
+        "..drrrrrrrrrrd..",
+        "...dddddddddd...",
+        "....kkkkkkkk....",
+    };
+
     private const float LureInterval = 0.25f;
     private const float FollowInterval = 0.1f;
 
@@ -21,7 +44,7 @@ internal sealed class DecoyRunner : MonoBehaviour
     private readonly ThrowGate _gate = new();
     private readonly MonsterLure _lure = new();
     private readonly DecoyAudio _audio = new();
-    private readonly DecoyHud _hud = new();
+    private readonly AbilityHud _hud = new("Decoy ability", 0, Icon);
     private readonly AimArc _arc = new();
     private readonly List<Active> _decoys = new();
     private readonly List<MonsterLure.Source> _sources = new();

@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+- Everybody can build a bridge or a tower that pops up, stands for 20 seconds and falls apart, with a 3 minute cooldown.
+
 ## [0.1.0]
 
 - Everybody can throw a decoy that lures nearby monsters away, with an aim line, its own sounds, a HUD icon and a 2 minute cooldown.

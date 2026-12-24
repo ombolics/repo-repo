@@ -150,19 +150,19 @@ public static class SoundLab
         return Finish(buffer, 0.5f, 24, 2);
     }
 
-    private static float[] Buffer(float seconds) => new float[(int)(seconds * SampleRate)];
+    internal static float[] Buffer(float seconds) => new float[(int)(seconds * SampleRate)];
 
-    private static float Noise(Random random) => (float)((random.NextDouble() * 2) - 1);
+    internal static float Noise(Random random) => (float)((random.NextDouble() * 2) - 1);
 
     private static float Square(float phase) => phase - (float)Math.Floor(phase) < 0.5f ? 1f : -1f;
 
-    private static float Triangle(float phase)
+    internal static float Triangle(float phase)
     {
         float x = phase - (float)Math.Floor(phase);
         return (4f * Math.Abs(x - 0.5f)) - 1f;
     }
 
-    private static void AddClick(float[] buffer, float at, float volume, Random random)
+    internal static void AddClick(float[] buffer, float at, float volume, Random random)
     {
         int start = (int)(at * SampleRate);
         for (int i = 0; i < 260 && start + i < buffer.Length; i++)
@@ -173,7 +173,7 @@ public static class SoundLab
         }
     }
 
-    private static void AddClank(float[] buffer, float at, float volume, float pitch, Random random)
+    internal static void AddClank(float[] buffer, float at, float volume, float pitch, Random random)
     {
         // The overtones of a struck can are not in tune with each other; that is what makes it sound like metal.
         float[] ratios = { 1f, 1.58f, 2.41f, 3.17f, 4.63f, 6.2f };
@@ -227,7 +227,7 @@ public static class SoundLab
     }
 
     /// <summary>Loudness, the cheap loudspeaker (coarse steps, held samples) and click-free ends.</summary>
-    private static float[] Finish(float[] buffer, float peak, int levels, int hold)
+    internal static float[] Finish(float[] buffer, float peak, int levels, int hold)
     {
         float loudest = 0f;
         foreach (float value in buffer)
@@ -253,7 +253,7 @@ public static class SoundLab
     }
 
     /// <summary>A band-pass filter whose centre may move while it runs.</summary>
-    private sealed class Resonator
+    internal sealed class Resonator
     {
         private float _y1;
         private float _y2;
