@@ -2,6 +2,7 @@ using BepInEx;
 using BepInEx.Logging;
 using BetterUtilities.Config;
 using BetterUtilities.Decoy;
+using BetterUtilities.Structures;
 using UnityEngine;
 
 namespace BetterUtilities;
@@ -26,20 +27,21 @@ public sealed class Plugin : BaseUnityPlugin
         gameObject.hideFlags = HideFlags.HideAndDontSave;
 
         Settings = new ModConfig(Config);
-        StartDecoy();
+        StartUtilities();
         Log.LogInfo($"{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION} loaded (enabled: {Settings.Enabled.Value}).");
     }
 
-    private void StartDecoy()
+    private void StartUtilities()
     {
         string missing = GameFields.Missing();
         if (missing.Length > 0)
         {
             // A game update renamed something we rely on: stay inert instead of throwing in the game loop.
-            Log.LogError($"The decoy is disabled: this game version lacks {missing}.");
+            Log.LogError($"The decoy and the structures are disabled: this game version lacks {missing}.");
             return;
         }
 
         gameObject.AddComponent<DecoyRunner>();
+        gameObject.AddComponent<StructureRunner>();
     }
 }

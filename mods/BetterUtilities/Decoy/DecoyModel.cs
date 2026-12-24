@@ -20,6 +20,7 @@ internal sealed class DecoyModel
     private static readonly Color Cream = new(0.80f, 0.74f, 0.58f);
     private static readonly Color Rubber = new(0.10f, 0.10f, 0.11f);
     private static readonly Color Steel = new(0.50f, 0.51f, 0.54f);
+    private static readonly Color Dust = new(0.52f, 0.47f, 0.40f);
     private static readonly Color EyeWhite = new(0.95f, 0.93f, 0.84f);
 
     private static Texture2D? _grime;
@@ -28,7 +29,8 @@ internal sealed class DecoyModel
     private readonly List<Transform> _loose = new();
     private Material _bulb = null!;
 
-    private enum Look
+    /// <summary>The paints of our toy maker; the structures use them too.</summary>
+    internal enum Look
     {
         Tin,
         Cream,
@@ -36,6 +38,7 @@ internal sealed class DecoyModel
         Steel,
         Eye,
         Pupil,
+        Dust,
     }
 
     public Transform Root { get; private set; } = null!;
@@ -143,7 +146,7 @@ internal sealed class DecoyModel
         return arm;
     }
 
-    private static Transform Pivot(string name, Transform parent, Vector3 position)
+    internal static Transform Pivot(string name, Transform parent, Vector3 position)
     {
         var pivot = new GameObject(name);
         pivot.layer = parent.gameObject.layer;
@@ -229,6 +232,8 @@ internal sealed class DecoyModel
         return mesh;
     }
 
+    internal static Material PaintOf(Look look) => Materials()[(int)look];
+
     private static Material[] Materials()
     {
         if (_materials != null && _materials[0])
@@ -246,6 +251,7 @@ internal sealed class DecoyModel
         {
             Paint(Tin, 0.35f, 0.30f), Paint(Cream, 0.1f, 0.25f), Paint(Rubber, 0f, 0.15f), Paint(Steel, 0.6f, 0.40f),
             Paint(EyeWhite, 0f, 0.70f, false), Paint(new Color(0.02f, 0.02f, 0.02f), 0f, 0.80f, false),
+            Paint(Dust, 0f, 0f),
         };
         return _materials;
 
@@ -313,7 +319,7 @@ internal sealed class DecoyModel
     }
 
     /// <summary>Meshes and materials made in code are not collected with their object, so the part that shows one also removes it.</summary>
-    private sealed class Owned : MonoBehaviour
+    internal sealed class Owned : MonoBehaviour
     {
         public UnityEngine.Object? Asset;
 

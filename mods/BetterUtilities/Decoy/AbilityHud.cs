@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using BetterUtilities.Core.Decoy;
 using TMPro;
@@ -7,37 +8,18 @@ using UnityEngine.UI;
 namespace BetterUtilities.Decoy;
 
 /// <summary>
-/// The ability on the HUD: a small icon to the right of the inventory slots, in their font, that fills up while the decoy
+/// An ability on the HUD: a small icon to the right of the inventory slots, in their font, that fills up while the ability
 /// recharges. It hangs on the inventory's own object, so it hides and moves with it.
 /// </summary>
-internal sealed class DecoyHud
+internal sealed class AbilityHud
 {
     private const float PopSeconds = 0.35f;
 
-    // The toy's head. Letters: r tin, d dark tin, c cream, w eye, k black, s steel, l lamp.
-    private static readonly string[] Icon =
-    {
-        ".........ll.....",
-        "........llll....",
-        ".........ll.....",
-        ".........s......",
-        "....rrrrrsrr....",
-        "...rrrrrrrrrr...",
-        "..rrwwwrrwwwrr..",
-        "..rwwkwrwwkwwr..",
-        "..rwwwwrwwwwwr..",
-        "..drwwrrrwwwrd..",
-        "..ssssssssssss..",
-        "...kkkkkkkkkk...",
-        "..ssssssssssss..",
-        ".crrrrrrrrrrrrc.",
-        "ccrccccccccccrcc",
-        "..drrrrrrrrrrd..",
-        "...dddddddddd...",
-        "....kkkkkkkk....",
-    };
+    private static readonly Dictionary<string[], Sprite> _sprites = new();
 
-    private static Sprite? _sprite;
+    private readonly string _name;
+    private readonly int _place;
+    private string[] _icon;
 
     private InventorySpot[] _spots = new InventorySpot[0];
     private RectTransform? _root;
@@ -47,6 +29,26 @@ internal sealed class DecoyHud
     private int _shownSeconds = -1;
     private KeyCode _shownKey;
     private float _pop;
+
+    /// <param name="name">Name of the object, for debugging.</param>
+    /// <param name="place">0 is next to the inventory, 1 the one after that.</param>
+    /// <param name="icon">Rows of pixels, see <see cref="ColorOf"/> for the letters.</param>
+    public AbilityHud(string name, int place, string[] icon)
+    {
+        _name = name;
+        _place = place;
+        _icon = icon;
+    }
+
+    /// <summary>Shows another picture from now on.</summary>
+    public void SetIcon(string[] icon)
+    {
+        if (_icon != icon)
+        {
+            _icon = icon;
+            Hide(); // built again with the next Show
+        }
+    }
 
     /// <summary>Call once per frame while the ability is usable.</summary>
     public void Show(DecoyCharge charge, KeyCode key)
@@ -108,7 +110,7 @@ internal sealed class DecoyHud
         }
 
         Transform row = _spots[0].transform.parent;
-        _root = Child("Decoy ability", row);
+        _root = Child(_name, row);
         float size = Spacing() * 0.62f;
         _root.sizeDelta = new Vector2(size, size);
 
@@ -131,7 +133,7 @@ internal sealed class DecoyHud
     private void Place()
     {
         Vector3 last = _spots[_spots.Length - 1].transform.localPosition;
-        _root!.localPosition = last + new Vector3(Spacing() * 1.1f, 0f, 0f);
+        _root!.localPosition = last + new Vector3(Spacing() * (1.1f + (0.9f * _place)), 0f, 0f);
     }
 
     private float Spacing()
@@ -147,7 +149,7 @@ internal sealed class DecoyHud
         RectTransform holder = Child(name, _root!);
         holder.sizeDelta = new Vector2(size, size);
         var image = holder.gameObject.AddComponent<Image>();
-        image.sprite = Sprite();
+        image.sprite = Sprite(_icon);
         image.preserveAspect = true;
         image.raycastTarget = false;
         return image;
@@ -176,15 +178,15 @@ internal sealed class DecoyHud
         return (RectTransform)child.transform;
     }
 
-    private static Sprite Sprite()
+    private static Sprite Sprite(string[] icon)
     {
-        if (_sprite != null && _sprite)
+        if (_sprites.TryGetValue(icon, out Sprite known) && known)
         {
-            return _sprite;
+            return known;
         }
 
-        int width = Icon[0].Length;
-        int height = Icon.Length;
+        int width = icon[0].Length;
+        int height = icon.Length;
         var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
         {
             filterMode = FilterMode.Point,
@@ -195,14 +197,15 @@ internal sealed class DecoyHud
         {
             for (int x = 0; x < width; x++)
             {
-                texture.SetPixel(x, height - 1 - y, ColorOf(Icon[y][x]));
+                texture.SetPixel(x, height - 1 - y, ColorOf(icon[y][x]));
             }
         }
 
         texture.Apply();
-        _sprite = UnityEngine.Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 16f);
-        _sprite.hideFlags = HideFlags.HideAndDontSave;
-        return _sprite;
+        Sprite sprite = UnityEngine.Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 16f);
+        sprite.hideFlags = HideFlags.HideAndDontSave;
+        _sprites[icon] = sprite;
+        return sprite;
     }
 
     private static Color ColorOf(char pixel) => pixel switch
@@ -213,6 +216,7 @@ internal sealed class DecoyHud
         'w' => new Color(0.96f, 0.95f, 0.88f),
         'k' => new Color(0.07f, 0.07f, 0.08f),
         's' => new Color(0.55f, 0.56f, 0.60f),
+        'p' => new Color(0.62f, 0.45f, 0.27f),
         'l' => new Color(1f, 0.22f, 0.12f),
         _ => Color.clear,
     };

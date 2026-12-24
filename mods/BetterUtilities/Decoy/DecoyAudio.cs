@@ -42,7 +42,7 @@ internal sealed class DecoyAudio : DecoyBody.IDecoySounds
     /// <summary>Only for the owner: not yet.</summary>
     public void Refuse() => Play(() => _refuse.Play(Ear(), Volume));
 
-    private static Vector3 Ear() => GameDirector.instance.MainCamera.transform.position;
+    internal static Vector3 Ear() => GameDirector.instance.MainCamera.transform.position;
 
     private AudioSource? Play(Func<AudioSource?> play)
     {
@@ -77,7 +77,7 @@ internal sealed class DecoyAudio : DecoyBody.IDecoySounds
         _throw = Make(AudioManager.AudioType.Default, 0.6f, 0.08f, Clip("throw", SoundLab.Throw(1)));
     }
 
-    private static Sound Make(AudioManager.AudioType type, float volume, float pitchRandom, params AudioClip[] clips) => new()
+    internal static Sound Make(AudioManager.AudioType type, float volume, float pitchRandom, params AudioClip[] clips) => new()
     {
         Sounds = clips,
         Type = type,
@@ -86,7 +86,7 @@ internal sealed class DecoyAudio : DecoyBody.IDecoySounds
         PitchRandom = pitchRandom,
     };
 
-    private static AudioClip Clip(string name, float[] samples)
+    internal static AudioClip Clip(string name, float[] samples)
     {
         AudioClip clip = AudioClip.Create("Decoy " + name, samples.Length, 1, SoundLab.SampleRate, false);
         clip.SetData(samples, 0);

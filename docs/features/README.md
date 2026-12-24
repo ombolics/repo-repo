@@ -10,4 +10,6 @@ killed ideas stay here with the reason.
 | [LoadingPreview-enemy-veto](loadingpreview-enemy-veto.md) / [loading-overlay](loadingpreview-loading-overlay.md) | see files |
 | [Skins-semibot-looks.md](Skins-semibot-looks.md) | idea (steps 0-2) |
 | [VoiceSwap-enemy-voices.md](VoiceSwap-enemy-voices.md) | idea (steps 0-2), Huntsman prototype next |
+| [BetterUtilities-prank-gun.md](BetterUtilities-prank-gun.md) | idea (steps 0-2), waiting for go / change / kill |
+| [BetterUtilities-popup-structures.md](BetterUtilities-popup-structures.md) | bridge and tower released in BetterUtilities 0.2.0 |
 | [Events-geyser.md](Events-geyser.md) | greybox prototype built (compiled, not play-tested), ticket #22 |

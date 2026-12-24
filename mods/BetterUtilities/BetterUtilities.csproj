@@ -13,9 +13,9 @@
       generated MyPluginInfo.PLUGIN_GUID / PLUGIN_NAME / PLUGIN_VERSION constants used by [BepInPlugin].
     -->
     <Product>Better Utilities</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <BepInExPluginGuid>ombolics.BetterUtilities</BepInExPluginGuid>
-    <Description>Small extra abilities for everyone. First one: a noisy wind-up decoy to throw, which lures nearby monsters away.</Description>
+    <Description>Small extra abilities for everyone: a noisy wind-up decoy that lures monsters away, and a bridge and a tower that pop up for 20 seconds.</Description>
 
     <!--
       Linkoid.Repo.Plugin.Build: reference Assembly-CSharp, Photon, TextMeshPro and UnityEngine.* from the local game install.
@@ -36,6 +36,7 @@
     <Reference Include="UnityEngine.CoreModule" Private="false" />
     <Reference Include="UnityEngine.PhysicsModule" Private="false" />
     <Reference Include="UnityEngine.AudioModule" Private="false" />
+    <Reference Include="UnityEngine.ParticleSystemModule" Private="false" />
     <!-- The icon and its texts on the HUD. -->
     <Reference Include="UnityEngine.UI" Private="false" />
     <Reference Include="UnityEngine.UIModule" Private="false" />

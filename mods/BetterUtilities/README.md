@@ -1,6 +1,6 @@
 # Better Utilities
 
-Small extra abilities for everyone that take no inventory slot. There is one so far, the decoy.
+Small extra abilities for everyone that take no inventory slot: a decoy to throw, and a bridge and a tower that pop up and soon fall apart.
 
 ## Decoy
 
@@ -24,6 +24,25 @@ waves, flashes and babbles until something comes to shut it up.
   or far away.
 - It is a solid object: it bounces off walls and doors, and it can knock against valuables.
 
+## Bridge and tower
+
+Rickety things from the maker of the decoy. They stand for **20 seconds**, then they fall apart, with you on them.
+
+- **Tap `C`** to switch between bridge and tower, **hold `C`** to aim, **release to build**. The outline is red where it does not fit.
+  The right mouse button cancels.
+- **Bridge**: a 4 metre deck in front of you. It crosses a gap or makes a ramp up or down. It needs solid ground at both ends.
+- **Tower**: a platform that jumps up under your feet, up to 3.2 metres, lower under a low ceiling. Whoever stands close is
+  lifted too. Good for high shelves, or to get away from something that cannot climb.
+- For the last 5 seconds the lamps blink red and it creaks. Get off!
+- Bridge and tower share one cooldown of **3 minutes**. Everybody starts each level with one build. A player can have one structure at a
+  time, and there are never more than two in the level.
+
+Good to know:
+
+- The tower is no safe place. Several monsters reach up, some shoot, and the others wait below.
+- Monsters nearby hear it being built and hear it fall.
+- It cannot be built in the truck or at an extraction point.
+
 ## Configuration
 
 Created on first launch in `BepInEx/config/ombolics.BetterUtilities.cfg`.
@@ -40,11 +59,18 @@ Created on first launch in `BepInEx/config/ombolics.BetterUtilities.cfg`.
 | `Decoy.ThrowKey` | `F` | Hold to aim, release to throw. Keyboard only for now. |
 | `Decoy.ThrowSpeed` | `10` | How hard you throw, m/s. |
 | `Decoy.ThrowLift` | `12` | How far above your line of sight the throw starts, in degrees. |
+| `Structures.Enabled` | `true` | The bridge and the tower. |
+| `Structures.SoundVolume` | `1` | Volume of their sounds, for you only. |
+| `Structures.CooldownSeconds` | `180` | Seconds until you can build again. The host's value counts for everyone. |
+| `Structures.StandSeconds` | `20` | How long a structure stands. Host only. |
+| `Structures.NoiseRadius` | `12` | How far away monsters hear it, in metres, `0` = not at all. Host only. |
+| `Structures.BuildKey` | `C` | Tap to switch, hold to aim, release to build. Keyboard only for now. |
 
 ## Multiplayer
 
 **The host and every player should have the mod.** Without it on the host nobody can throw (the mod tells you so). Players
-without the mod cannot throw and do not see or hear other players' decoys, but they see the monsters run off.
+without the mod cannot throw and do not see or hear other players' decoys, but they see the monsters run off. **Bridges and towers do
+not exist for them**: they fall through, and see the others walk on air.
 
 ## Removing the mod
 
