@@ -120,7 +120,8 @@ Which mod a feature goes into (do not make a new mod for something that fits one
 | `ExoticEnemies` | All of our own monsters, singing Caroler included; built on `MonsterKit` (shared source, not a mod) |
 | `BetterUtilities` | Small player abilities and conveniences, one folder each (first: `Decoy/`) |
 | `Events` | Level events (first: the item geyser) |
-| `RepoDevTools` | Developer-only tools (balance dump, debug console); not for players |
+| `DeathReplay` | Filming deaths and playing the clips on the replay station in the shop |
+| `RepoDevTools` | Developer-only tools (balance dump, debug console, next-level key); not for players |
 
 `ExampleMod` is the template for new mods. `.claude/commands/new-mod.md` automates copying it.
 
@@ -206,6 +207,8 @@ decompiled code or the DLLs. After a game update check
 
 _(Add entries here, newest first. Format: what happened -> what to do instead.)_
 
+- A TextMeshPro text in the HUD font (Teko) stayed invisible without any error: with `TextOverflowModes.Ellipsis` a line higher
+  than its box is dropped whole (`textInfo.characterCount` is 0) -> make the box at least 1.6 x the font size high.
 - Releases are compiled against GameLibs (0.4.4), which can be older than the game (0.5.4): `ParticleScriptExplosion.Spawn`
   gained an optional parameter, so the CI-built call would throw `MissingMethodException` -> call such methods through
   reflection, and after touching game calls check the GameLibs-built DLL's references against the installed game (Mono.Cecil).

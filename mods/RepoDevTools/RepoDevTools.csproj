@@ -23,6 +23,11 @@
     <PackageReference Include="Linkoid.Repo.Plugin.Build" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The game reads the keyboard through the Input System package; the legacy Input class is not usable. -->
+    <Reference Include="Unity.InputSystem" Private="false" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(UseGameLibs)' == 'true'">
     <PackageReference Include="R.E.P.O.GameLibs.Steam" PrivateAssets="all" Publicize="true" />
   </ItemGroup>

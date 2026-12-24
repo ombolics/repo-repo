@@ -15,7 +15,9 @@
       "mods\\BetterUtilities.Core\\BetterUtilities.Core.csproj",
       "tests\\BetterUtilities.Core.Tests\\BetterUtilities.Core.Tests.csproj",
       "mods\\RepoDevTools.Core\\RepoDevTools.Core.csproj",
-      "tests\\RepoDevTools.Core.Tests\\RepoDevTools.Core.Tests.csproj"
+      "tests\\RepoDevTools.Core.Tests\\RepoDevTools.Core.Tests.csproj",
+      "mods\\DeathReplay.Core\\DeathReplay.Core.csproj",
+      "tests\\DeathReplay.Core.Tests\\DeathReplay.Core.Tests.csproj"
     ]
   }
 }

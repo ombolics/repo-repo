@@ -11,6 +11,8 @@ Helpers for building and balancing our R.E.P.O. mods:
    How to read the output: [docs/game/balance-data.md](../../docs/game/balance-data.md).
 2. **Local debug console switch** (off by default). Turns on the game's own developer debug console so its commands
    (`spawn`, `cash`, `upgrade`, `godmode`, `level`, `noenemies`, ...) can be used to test mods quickly.
+3. **Next-level key** (F2). Completes the current level at once: level -> shop -> truck -> next level. In the arena it ends the
+   run. Host and singleplayer only; it counts as a completed level in the save, so use a throwaway save.
 
 ## Install (local)
 
@@ -29,6 +31,7 @@ profile set in `Directory.Repo.props`). Without the game it only compiles with `
 |---|---|---|
 | `General.Enabled` | `true` | Master switch. |
 | `BalanceDump.DumpOnLevelStart` | `true` | Write a dump at every level start (run levels, shop, truck). |
+| `Controls.NextLevelKey` | `F2` | Completes the current level and goes on. `None` turns it off. |
 | `DebugConsole.UnlockDebugConsole` | `false` | **Local testing only.** Keeps the game's `debug_console` developer flag on. |
 
 ## Debug console (local testing only)
