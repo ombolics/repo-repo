@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The BepInEx plugin: a THIN glue layer (plugin entry point, config binding, Harmony patches).
+    Anything that can be decided without touching game objects belongs in VoiceSwap.Core instead.
+  -->
+  <PropertyGroup>
+    <AssemblyName>VoiceSwap</AssemblyName>
+    <RootNamespace>VoiceSwap</RootNamespace>
+
+    <!--
+      Single source of truth for the plugin's identity. BepInEx.PluginInfoProps turns these into the
+      generated MyPluginInfo.PLUGIN_GUID / PLUGIN_NAME / PLUGIN_VERSION constants used by [BepInPlugin].
+    -->
+    <Product>VoiceSwap</Product>
+    <Version>0.1.0</Version>
+    <BepInExPluginGuid>ombolics.VoiceSwap</BepInExPluginGuid>
+    <Description>Replaces Huntsman sound events with your own .ogg voice clips. Client-side, prototype.</Description>
+
+    <!--
+      Linkoid.Repo.Plugin.Build: reference Assembly-CSharp, Photon, TextMeshPro and UnityEngine.* from the local game install.
+      With -p:UseGameLibs=true (CI, cloud sessions) the stripped R.E.P.O.GameLibs.Steam package is used instead.
+    -->
+    <EnableGameReferences Condition="'$(UseGameLibs)' != 'true'">true</EnableGameReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" />
+    <PackageReference Include="BepInEx.PluginInfoProps" />
+    <PackageReference Include="Linkoid.Repo.Plugin.Build" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The keys and the panel of the spawn menu. The legacy Input class is not usable in this game. -->
+    <Reference Include="Unity.InputSystem" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGameLibs)' == 'true'">
+    <PackageReference Include="R.E.P.O.GameLibs.Steam" PrivateAssets="all" Publicize="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VoiceSwap.Core\VoiceSwap.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Packaging definition only: README.md, CHANGELOG.md and icon.png are copied into the plugin folder automatically. -->
+    <None Update="thunderstore.toml" CopyToPluginOutputDirectory="Never" />
+  </ItemGroup>
+
+</Project>

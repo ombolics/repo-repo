@@ -112,6 +112,16 @@ RepoMods.sln           Everything (needs game assemblies)
 RepoMods.Core.slnf     Game-independent subset: what CI builds and tests
 ```
 
+Which mod a feature goes into (do not make a new mod for something that fits one of these):
+
+| Mod | Holds |
+|---|---|
+| `VoiceSwap` | Replacing the voices of the game's monsters |
+| `CustomEnemies` | All of our own monsters, singing Caroler included; built on `MonsterKit` (shared source, not a mod) |
+| `BetterUtilities` | Small player abilities and conveniences, one folder each (first: `Decoy/`) |
+| `Events` | Level events (first: the item geyser) |
+| `RepoDevTools` | Developer-only tools (balance dump, debug console); not for players |
+
 `ExampleMod` is the template for new mods. `.claude/commands/new-mod.md` automates copying it.
 
 ## 4. Commands
@@ -187,6 +197,9 @@ decompiled code or the DLLs. After a game update check
 - `.claude/settings.json`: shared permissions and a SessionStart hook that installs the .NET 8 SDK in cloud sessions.
   Personal overrides go in `.claude/settings.local.json` (git-ignored).
 - `.claude/commands/`: `/feature-brief <Mod> <idea>` starts a feature (baseline + one-page brief), `/new-mod <Name>` scaffolds a mod from the template, `/release <Mod> <version>` prepares a release.
+- `.claude/skills/new-monster/`: adds a monster to a mod (usually `CustomEnemies`) from a description and an animated model,
+  compares it with the game's own monsters, and carries it to a playtest. Monsters share the code in `mods/MonsterKit`; do not
+  copy it into a mod. Agents without skills: read `SKILL.md` there and follow it.
 
 ## 10. Known gotchas / learned the hard way
 

@@ -1,4 +1,4 @@
-# Events: the item geyser (mod: Events, game version: 0.5.4, status: idea)
+# Events: the item geyser (mod: Events, game version: 0.5.4, status: greybox prototype built, not play-tested)
 
 *Process step: 0-2 done (baseline, intent, fit/risk). Review A (design) and B (feasibility) are open: they need the owner.
 Origin: owner's idea, 2026-12-18. Ticket: [#22](https://github.com/ombolics/repo-repo/issues/22) (the description and tasks live
@@ -139,6 +139,14 @@ search of all 7268 packages, not a full text search).*
   5. Can we run a `SemiUI`-style counter on a client, positioned without clashing with `GoalUI`/`HaulUI`?
 
 ## Prototype (step 3)
+- **Built (mods/Events 0.1.0, compiled against GameLibs only):** host key `F9` starts it at the host's position; items are thrown one by one over the countdown, fall at reduced gravity
+  and are destroyed when they touch the ground (owner's change 2026-12-18, replaces the single eruption; caught = in the air or
+  in a cart); Core holds the
+  rules (`GeyserEvent`, `SupplyPlanner`, `LaunchPlanner`, `PunishmentPlanner`, 46 tests). Tier 0 only: host IMGUI counter, no
+  barrier, no client HUD (Review A table rows 1, 4, 6 are not implemented yet). Loot value is fixed per item through
+  `ValuableObject.dollarValueOverride` so the supply is exact. All in-game assumptions (override honoured before the value
+  roll, spawned rigidbody takes the velocity, `PhysGrabCart.inCart` is a convex collider, `EnemySpawn` works after load,
+  `PlayerAvatar.instance` is the host's local player) are **unverified** until the in-game session.
 - **Question:** *In a 2-player test (host + client, both modded), can the host trigger an eruption of vanilla tiny/small valuables in a
   dead-end module, track the event valuables that land in a cart, show a timer and money counter on both screens, and on failure spawn three level-1 monsters, with the
   barrier opening at the end and no desync?*

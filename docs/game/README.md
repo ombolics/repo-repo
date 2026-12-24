@@ -20,6 +20,11 @@ Current baseline: **game v0.5.4, Steam build 26893562**, mapped 2026-12-18 with 
 | [patching-cookbook.md](patching-cookbook.md) | Lifecycle hook table and recipes for common mod ideas |
 | [modding-limits.md](modding-limits.md) | What a mod can and cannot change: authority, matchmaking, asset-side numbers, patching and testing limits, green/yellow/red table |
 | [balance-data.md](balance-data.md) | Asset-side tuning numbers (difficulty curves, pools, values): which curve the game reads at which level, how to dump them with `mods/RepoDevTools`, baseline |
+| [enemy-basics.md](enemy-basics.md) | Enemy classes, NavMesh agents, how a player is hurt (`Hurt`, `enemyIndex`) |
+| [rooms-fog-and-culling.md](rooms-fog-and-culling.md) | Room volumes, per-room fog, which "culling" code exists and what it does not do |
+| [voice-chat.md](voice-chat.md) | The local microphone stream, how to listen to it, muting |
+| [hud.md](hud.md) | HUD canvas, text style, colours and motion |
+| [luring-monsters.md](luring-monsters.md) | Making a monster drop its target and go somewhere: noise, blinding, state changes, physics layers |
 
 ## Rules for these notes
 
