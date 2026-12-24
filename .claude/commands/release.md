@@ -8,5 +8,5 @@ Prepare release `$ARGUMENTS` (mod name, then version). Read the "Releasing" sect
 1. Move the `[Unreleased]` entries in `mods/<Mod>/CHANGELOG.md` under the new version with today's date.
 2. Set the same version in `mods/<Mod>/<Mod>.csproj` (`<Version>`) and `mods/<Mod>/thunderstore.toml` (`versionNumber`).
 3. Run `tools/check-versions.sh` and `dotnet test RepoMods.Core.slnf --configuration Release`.
-4. Commit the preparation. **Do not** run `tcli publish`, push tags or upload anything: stop and tell the user the
-   remaining manual steps (Release build with the game installed, `tcli build`, publish, tag `<Mod>-v<version>`).
+4. Commit the preparation. **Do not** merge or push to `main`, run `tcli publish`, push tags or upload anything: stop and
+   tell the user that merging this to `main` publishes the mod through `.github/workflows/release.yml`.
