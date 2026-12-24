@@ -2,7 +2,7 @@
 
   <!--
     All of our own monsters: one definition each under Monsters/, on top of mods/MonsterKit. The caroler's singing is in Singing/,
-    its pitch tracking and scoring in CustomEnemies.Core. Prototype, not for release yet (no thunderstore.toml).
+    its pitch tracking and scoring in CustomEnemies.Core. Models and sounds are under assets/.
   -->
   <PropertyGroup>
     <AssemblyName>CustomEnemies</AssemblyName>
