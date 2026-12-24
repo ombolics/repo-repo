@@ -22,7 +22,8 @@ case "$command" in
     ;;
   published)
     url="https://thunderstore.io/api/experimental/package/$(field namespace)/$(field name)/$version/"
-    code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 "$url")"
+    # The unique query skips the CDN cache, which keeps answering 404 for a while after a version has been uploaded.
+    code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 "$url?nocache=$(date +%s)$RANDOM")"
     case "$code" in
       200) echo true ;;
       404) echo false ;;
