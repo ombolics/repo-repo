@@ -33,6 +33,18 @@ internal static class MonsterHost
             Log.LogError($"The monsters are deaf, because the game's noise method could not be patched: {e}");
         }
 
+        if (definitions.Any(d => d.GameEnemy != null))
+        {
+            try
+            {
+                GameEnemyPatch.Apply(mod.GUID + ".enemies");
+            }
+            catch (Exception e)
+            {
+                Log.LogError($"The monsters will not appear, because the game's level start or monster choice could not be patched: {e}");
+            }
+        }
+
         var started = new List<MonsterRunner>();
         foreach (MonsterDefinition definition in definitions)
         {
@@ -76,7 +88,14 @@ internal static class MonsterHost
         MonsterRunner runner = home.AddComponent<MonsterRunner>();
         runner.Initialize(monster);
         home.AddComponent<MonsterNetwork>().Initialize(runner, monster);
-        home.AddComponent<MonsterLifecycle>().Initialize(runner, monster);
+        if (definition.GameEnemy != null)
+        {
+            runner.Kind = GameEnemyKind.Add(monster, runner);
+        }
+        else
+        {
+            home.AddComponent<MonsterLifecycle>().Initialize(runner, monster);
+        }
 
         monster.Log.LogInfo($"Ready ({(config.Enabled.Value ? "enabled" : "disabled")}): {config.SpawnKey.Value} spawns it, {config.KillKey.Value} kills it. " +
                             $"Files: {monster.Directory}");

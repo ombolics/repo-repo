@@ -17,6 +17,7 @@ internal sealed class MonsterPuppet : MonoBehaviour
 
     private MonsterContext _monster = null!;
     private MonsterView _view = null!;
+    private GameEnemyBody? _body;
     private Vector3 _position;
     private Quaternion _rotation;
     private MonsterState _state = MonsterState.Idle;
@@ -28,13 +29,16 @@ internal sealed class MonsterPuppet : MonoBehaviour
     private bool _released;
     private bool _failed;
 
-    public void Initialize(IEnumerable<AnimationClip> clips, MonsterContext monster, SoundLibrary sounds)
+    public void Initialize(IEnumerable<AnimationClip> clips, MonsterContext monster, SoundLibrary sounds, GameEnemyBody? body)
     {
+        _body = body;
         _monster = monster;
         _view = new MonsterView(gameObject, clips, monster, sounds);
         _position = transform.position;
         _rotation = transform.rotation;
     }
+
+    public void Flash() => _view.Flash();
 
     public void Apply(MonsterMessage message)
     {
@@ -81,18 +85,25 @@ internal sealed class MonsterPuppet : MonoBehaviour
     private void Step(float deltaTime)
     {
         _silence += deltaTime;
-        if (_silence > Timeout)
+        if (_silence > Timeout && _body == null)
         {
             _monster.Log.LogInfo("No news from the host's monster: removing its copy.");
             Destroy(gameObject);
             return;
         }
 
-        float blend = 1f - Mathf.Exp(-FollowRate * deltaTime);
-        bool teleported = (transform.position - _position).sqrMagnitude > TeleportDistance * TeleportDistance;
-        transform.SetPositionAndRotation(
-            teleported ? _position : Vector3.Lerp(transform.position, _position, blend),
-            Quaternion.Slerp(transform.rotation, _rotation, blend));
+        if (_body != null)
+        {
+            _body.Pose(transform, deltaTime); // the game itself keeps the body in step with the host's
+        }
+        else
+        {
+            float blend = 1f - Mathf.Exp(-FollowRate * deltaTime);
+            bool teleported = (transform.position - _position).sqrMagnitude > TeleportDistance * TeleportDistance;
+            transform.SetPositionAndRotation(
+                teleported ? _position : Vector3.Lerp(transform.position, _position, blend),
+                Quaternion.Slerp(transform.rotation, _rotation, blend));
+        }
 
         bool changed = _state != _shown;
         _shown = _state;

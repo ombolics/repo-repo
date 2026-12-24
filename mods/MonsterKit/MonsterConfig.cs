@@ -30,6 +30,10 @@ internal sealed class MonsterConfig
         Scale = Bind("Model", "Scale", 1f, "Uniform scale applied to the spawned model.");
         YawOffset = Bind("Model", "YawOffset", 0f,
             "Extra rotation in degrees around the up axis, if the model faces the wrong way.");
+        WalkClipSpeed = Range("Model", "WalkClipSpeed", 0f, 0f, 20f,
+            "Speed (m/s, at the model's scale) for which the walk clip was made. The clip is then played as fast as the monster really " +
+            "moves, so that its feet do not slide. 0 = unknown.");
+        RunClipSpeed = Range("Model", "RunClipSpeed", 0f, 0f, 20f, "The same for the run clip.");
         UseStandardShader = Bind("Model", "UseStandardShader", true,
             "Replaces the model's materials with the engine's Standard shader (same texture). The importer's own unlit shader " +
             "left a dark hole in the model near doorways. Read when the model is spawned.");
@@ -156,6 +160,13 @@ internal sealed class MonsterConfig
             "A killed monster leaves the same valuable as the game's medium monsters, at most 3 per level.");
         AutoSpawn = Bind("Lifecycle", "AutoSpawn", false,
             "It shows up by itself in every level, leaves after a while and comes back, instead of only on the spawn key. Host only.");
+        if (definition.GameEnemy != null)
+        {
+            InRotation = Bind("Lifecycle", "InRotation", true,
+                "The game picks it at random for levels, as often as its own monsters of danger level 2 (at most one per level). " +
+                "Only when every player has the mod. Off: it only comes on the spawn key. Host only.");
+        }
+
         FirstSpawnMin = Range("Lifecycle", "FirstSpawnMin", 60f, 0f, 3600f, "Earliest first visit, seconds after the level starts.");
         FirstSpawnMax = Range("Lifecycle", "FirstSpawnMax", 180f, 0f, 3600f, "Latest first visit.");
         StayMin = Range("Lifecycle", "StayMin", 90f, 5f, 3600f, "Shortest stay in seconds.");
@@ -177,6 +188,7 @@ internal sealed class MonsterConfig
             new ConfigDescription("Longest time (seconds) between idle growls.", new AcceptableValueRange<float>(0.5f, 120f)));
         StepLength = Bind("Sound", "StepLength", 1.1f,
             new ConfigDescription("Distance (metres) covered per footstep sound. Smaller = more steps.", new AcceptableValueRange<float>(0.2f, 5f)));
+        RunStepLength = Range("Sound", "RunStepLength", 0f, 0f, 5f, "The same while it runs. 0 = as StepLength.");
         DamageEnabled = Bind("Monster", "DamageEnabled", true,
             "Off: punches are played but never hurt anyone (useful for looking at the animations in peace).");
     }
@@ -205,6 +217,9 @@ internal sealed class MonsterConfig
 
     public ConfigEntry<bool> Enabled { get; }
 
+    /// <summary>Only there for monsters with <see cref="MonsterDefinition.GameEnemy"/>.</summary>
+    public ConfigEntry<bool>? InRotation { get; }
+
     public ConfigEntry<string> BundleFile { get; }
 
     public ConfigEntry<string> PrefabName { get; }
@@ -212,6 +227,10 @@ internal sealed class MonsterConfig
     public ConfigEntry<float> Scale { get; }
 
     public ConfigEntry<float> YawOffset { get; }
+
+    public ConfigEntry<float> WalkClipSpeed { get; }
+
+    public ConfigEntry<float> RunClipSpeed { get; }
 
     public ConfigEntry<bool> UseStandardShader { get; }
 
@@ -274,6 +293,8 @@ internal sealed class MonsterConfig
     public ConfigEntry<float> IdleSoundMax { get; }
 
     public ConfigEntry<float> StepLength { get; }
+
+    public ConfigEntry<float> RunStepLength { get; }
 
     public ConfigEntry<bool> ThrowEnabled { get; }
 

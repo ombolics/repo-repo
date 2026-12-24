@@ -24,6 +24,12 @@ internal sealed class MonsterDefinition
     public IMonsterDemand? Demand { get; set; }
 
     /// <summary>
+    /// Set = it is one of the game's own enemies: grabbed, hit and stunned like them, and picked for levels like them. Every
+    /// player needs the mod then. Null = it exists only for the kit, and everything physical about it is imitated.
+    /// </summary>
+    public GameEnemySettings? GameEnemy { get; set; }
+
+    /// <summary>
     /// The mod is nothing but this monster: it uses the plugin's own config file and folder instead of
     /// <c>GUID.Name.cfg</c> and <c>monsters/name/</c>.
     /// </summary>

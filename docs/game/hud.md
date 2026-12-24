@@ -1,6 +1,6 @@
 # HUD: canvas, texts and motion
 
-**Source and confidence.** Read from the IL of the installed game **0.5.0** (`Assembly-CSharp.dll`), 2026-12-23, for the Caroler (CustomEnemies)
+**Source and confidence.** Read from the IL of the installed game **0.5.0** (`Assembly-CSharp.dll`), 2026-12-23, for the Caroler (ExoticEnemies)
 prototype. In our own words. Layout values that live in scenes or prefabs (canvas size, fonts, anchors) were not read.
 
 - `HUDCanvas.instance` holds the HUD's `RectTransform`. It is drawn by an overlay camera (`CameraOverlay.overlayCamera`) into a render

@@ -298,6 +298,40 @@ public class MonsterBrainBehaviourTests
     }
 
     [Fact]
+    public void A_monster_that_does_not_leave_for_good_stays_in_the_level_and_calms_down_where_it_went()
+    {
+        MonsterBrain brain = NewBrain(new MonsterBrainSettings { LeavesForGood = false });
+        var senses = new MonsterSenses { IsAlive = true, ShouldLeave = true };
+        Assert.Equal(MonsterState.Leave, brain.Tick(0.1f, senses).State);
+
+        senses.ShouldLeave = false;
+        senses.Unobserved = true;
+        MonsterTick walking = brain.Tick(0.1f, senses);
+        Assert.Equal(MonsterState.Leave, walking.State);
+        Assert.False(walking.Despawn);
+
+        senses.AtDestination = true;
+        MonsterTick arrived = brain.Tick(0.1f, senses);
+        Assert.Equal(MonsterState.Idle, arrived.State);
+        Assert.False(arrived.Despawn);
+    }
+
+    [Fact]
+    public void A_monster_that_cannot_get_where_it_was_sent_gives_up_after_a_while()
+    {
+        MonsterBrain brain = NewBrain(new MonsterBrainSettings { LeavesForGood = false, LeaveDuration = 2f });
+        var senses = new MonsterSenses { IsAlive = true, ShouldLeave = true };
+        brain.Tick(0.1f, senses);
+        senses.ShouldLeave = false;
+
+        Assert.Equal(MonsterState.Leave, brain.Tick(1.5f, senses).State);
+        MonsterTick last = brain.Tick(0.6f, senses);
+
+        Assert.Equal(MonsterState.Idle, last.State);
+        Assert.False(last.Despawn);
+    }
+
+    [Fact]
     public void A_fighting_monster_does_not_leave_before_the_fight_is_over()
     {
         MonsterBrain brain = NewBrain();

@@ -97,4 +97,10 @@ public sealed class MonsterBrainSettings
 
     /// <summary>A leaving monster disappears after this long even if somebody is looking.</summary>
     public float LeaveDuration { get; set; } = 40f;
+
+    /// <summary>
+    /// Leaving ends with the monster disappearing. Off: it only goes somewhere else and carries on there, for monsters whose
+    /// coming and going somebody else decides.
+    /// </summary>
+    public bool LeavesForGood { get; set; } = true;
 }

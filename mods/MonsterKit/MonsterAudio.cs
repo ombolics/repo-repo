@@ -37,6 +37,7 @@ internal sealed class MonsterAudio
                 IdleSoundMin = config.IdleSoundMin.Value,
                 IdleSoundMax = config.IdleSoundMax.Value,
                 StepLength = config.StepLength.Value,
+                RunStepLength = config.RunStepLength.Value,
             },
             new SystemRandomSource());
     }

@@ -23,6 +23,7 @@ internal sealed class MonsterNetwork : MonoBehaviour, IOnEventCallback
     private int _goneId;
     private bool _registered;
     private bool _failed;
+    private bool? _toldAs; // sent, not yet confirmed by the server
 
     public void Initialize(MonsterRunner runner, MonsterContext monster)
     {
@@ -75,10 +76,31 @@ internal sealed class MonsterNetwork : MonoBehaviour, IOnEventCallback
     // Registered late: touching Photon while plugins load would start it before the game does.
     private void Update()
     {
+        if (_runner.Kind != null && InMultiplayer)
+        {
+            TellTheOthers(_runner.Kind);
+        }
+
         if (!_registered && InMultiplayer)
         {
             PhotonNetwork.AddCallbackTarget(this);
             _registered = true;
+        }
+    }
+
+    // The host asks for this before the monster may appear, see GameEnemyKind.EverybodyHasIt.
+    private void TellTheOthers(GameEnemyKind kind)
+    {
+        bool able = kind.IsReady && _monster.Config.Enabled.Value && _monster.Config.NetworkEnabled.Value;
+        bool told = PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey(kind.PlayerProperty);
+        if (able != told && _toldAs != able)
+        {
+            _toldAs = able;
+            PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { [kind.PlayerProperty] = able ? (object)true : null });
+        }
+        else if (able == told)
+        {
+            _toldAs = null;
         }
     }
 
@@ -97,8 +119,12 @@ internal sealed class MonsterNetwork : MonoBehaviour, IOnEventCallback
             return;
         }
 
+        GameEnemyBody? body = _runner.Kind?.Bodies.Find(b => b.Id == message.MonsterId);
         switch (message.Kind)
         {
+            case MessageKind.Snapshot when _runner.Kind != null:
+            case MessageKind.Despawn when _runner.Kind != null:
+                break; // the game creates and removes it
             case MessageKind.Despawn:
                 _goneId = message.MonsterId;
                 if (_puppet != null && _puppetId == message.MonsterId)
@@ -116,7 +142,8 @@ internal sealed class MonsterNetwork : MonoBehaviour, IOnEventCallback
                 break;
             case MessageKind.Punch:
                 MonsterFist.Strike(message.Position.ToVector(), Quaternion.Euler(0f, message.Yaw, 0f) * Vector3.forward,
-                    Mathf.Min(message.Amount, 10f), message.Damage, message.Force, _monster.Config.PunchTumbleTime.Value);
+                    Mathf.Min(message.Amount, 10f), message.Damage, message.Force, _monster.Config.PunchTumbleTime.Value,
+                    body != null ? body.Enemy : null);
                 break;
             case MessageKind.Snapshot:
                 // Snapshots are unreliable: one may still arrive after the monster is gone.
@@ -138,7 +165,11 @@ internal sealed class MonsterNetwork : MonoBehaviour, IOnEventCallback
                 break;
         }
 
-        if (_puppet != null && _puppetId == message.MonsterId)
+        if (body != null)
+        {
+            body.Apply(message);
+        }
+        else if (_puppet != null && _puppetId == message.MonsterId)
         {
             _puppet.Apply(message);
         }

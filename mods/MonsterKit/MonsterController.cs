@@ -11,6 +11,8 @@ namespace MonsterKit;
 /// Glue between the spawned model and <see cref="MonsterBrain"/>: finds out what the monster sees, hears and feels, asks the
 /// brain what to do, then moves the model (NavMesh agent, or a straight line if there is no NavMesh) and carries out punches
 /// and throws. Runs in singleplayer and on the host; other players get a <see cref="MonsterPuppet"/> that is told what happens.
+/// For one of the game's own enemies it sits on the enemy object: the game's agent walks ahead, the game's physical body follows
+/// it (<see cref="GameEnemyBody"/>), and the model follows the body.
 /// </summary>
 internal sealed class MonsterController : MonoBehaviour
 {
@@ -21,6 +23,9 @@ internal sealed class MonsterController : MonoBehaviour
     private const float RepathInterval = 0.25f;
     private const float ArriveDistance = 0.4f;
     private const float SnapshotInterval = 0.1f;
+
+    // The game says every frame whether it is still stunned; this only has to outlast one frame.
+    private const float StunRefresh = 0.15f;
 
     // Its own footfall and the things it knocks over are not worth investigating.
     private const float OwnNoiseRadius = 2.5f;
@@ -40,8 +45,10 @@ internal sealed class MonsterController : MonoBehaviour
     private MonsterConfig _config = null!;
     private MonsterBrain _brain = null!;
     private MonsterView _view = null!;
+    private Transform _model = null!;
+    private GameEnemyBody? _body;
     private MonsterHealth _health = null!;
-    private MonsterHurtbox _hurtbox = null!;
+    private MonsterHurtbox? _hurtbox;
     private ObstaclePusher? _pusher;
     private NavMeshAgent? _agent;
 
@@ -72,15 +79,20 @@ internal sealed class MonsterController : MonoBehaviour
     /// <summary>The monster is dead (its body may still be lying there).</summary>
     public bool IsDead => _killed;
 
-    public void Initialize(IEnumerable<AnimationClip> clips, MonsterContext monster, SoundLibrary sounds)
+    // Where it stands, for its senses and fists. A game enemy's own transform is only where it wants to be.
+    private Vector3 Here => _body != null ? _body.Feet : transform.position;
+
+    public void Initialize(GameObject model, IEnumerable<AnimationClip> clips, MonsterContext monster, SoundLibrary sounds, GameEnemyBody? body)
     {
+        _body = body;
+        _model = model.transform;
         MonsterConfig config = monster.Config;
         _monster = monster;
         _config = config;
-        _id = (UnityEngine.Random.Range(1, 1 << 16) << 12) | (_nextId++ & 0xFFF);
-        _yawOffset = config.YawOffset.Value;
-        _previousPosition = transform.position;
-        _view = new MonsterView(gameObject, clips, monster, sounds);
+        _id = body != null ? body.Id : (UnityEngine.Random.Range(1, 1 << 16) << 12) | (_nextId++ & 0xFFF);
+        _yawOffset = body != null ? 0f : config.YawOffset.Value; // the body applies it to the model
+        _previousPosition = Here;
+        _view = new MonsterView(model, clips, monster, sounds);
         _health = new MonsterHealth(config.MaxHealth.Value);
 
         var settings = new MonsterBrainSettings
@@ -107,12 +119,17 @@ internal sealed class MonsterController : MonoBehaviour
             DemandRange = config.DemandRange.Value,
             DemandEscapeRange = config.DemandEscapeRange.Value,
             DemandContentTime = config.DemandContentTime.Value,
+            LeavesForGood = body == null,
         };
         _brain = new MonsterBrain(settings, new SystemRandomSource());
 
         _visionMask = (int)SemiFunc.LayerMaskGetVisionObstruct() | LayerMask.GetMask("HideTriggers");
-        _hurtbox = MonsterHurtbox.Attach(transform, config.BodyRadius.Value, config.BodyHeight.Value,
-            config.HurtByObjects.Value, config.ObjectStunMass.Value, config.ObjectStunTime.Value, OnHit);
+        if (body == null)
+        {
+            _hurtbox = MonsterHurtbox.Attach(transform, config.BodyRadius.Value, config.BodyHeight.Value,
+                config.HurtByObjects.Value, config.ObjectStunMass.Value, config.ObjectStunTime.Value, OnHit);
+        }
+
         _pusher = config.PushObstacles.Value ? new ObstaclePusher() : null;
         MonsterNoise.Heard += OnNoise;
 
@@ -164,15 +181,27 @@ internal sealed class MonsterController : MonoBehaviour
     {
         if (Hotkey.WasPressedThisFrame(_config.KillKey.Value) && !_killed)
         {
-            _killed = true;
             _monster.Log.LogInfo("Monster killed by hotkey.");
+            if (_body != null)
+            {
+                _body.Kill(); // comes back as OnGameDeath
+            }
+            else
+            {
+                _killed = true;
+            }
+        }
+
+        if (_body != null && !TickBody(deltaTime))
+        {
+            return;
         }
 
         PlayerSight.Living(_players);
         _health.Tick(deltaTime);
         if (!_killed)
         {
-            _hurtbox.Check();
+            _hurtbox?.Check();
         }
 
         PlayerAvatar? target = ChooseTarget(out float? distance, out bool canSee);
@@ -181,7 +210,9 @@ internal sealed class MonsterController : MonoBehaviour
             _lastSeen = target!.transform.position;
         }
 
-        MonsterTick tick = _brain.Tick(deltaTime, new MonsterSenses
+        // The quiet minutes at the start of a level, in which the game's own monsters do not move either.
+        bool waits = _body != null && _state == MonsterState.Idle && !canSee && SemiFunc.EnemySpawnIdlePause();
+        MonsterTick tick = _brain.Tick(waits ? 0f : deltaTime, new MonsterSenses
         {
             IsAlive = !_killed,
             TargetDistance = distance,
@@ -202,6 +233,11 @@ internal sealed class MonsterController : MonoBehaviour
 
         MonsterState before = _state;
         _state = tick.State;
+        if (_state == MonsterState.Leave && _body != null)
+        {
+            _leaveRequested = false;
+        }
+
         if (_state == MonsterState.Demand && before != MonsterState.Demand)
         {
             _monster.Definition.Demand!.Begin(target!);
@@ -233,7 +269,7 @@ internal sealed class MonsterController : MonoBehaviour
         RecoverIfStuck(moving, deltaTime);
         if (moving)
         {
-            _pusher?.Tick(deltaTime, transform.position, TravelDirection(), tick.MoveSpeed);
+            _pusher?.Tick(deltaTime, Here, TravelDirection(), tick.MoveSpeed);
         }
 
         Rotate(tick, target, canSee, moving, deltaTime);
@@ -254,6 +290,52 @@ internal sealed class MonsterController : MonoBehaviour
         UpdateCorpse(deltaTime);
     }
 
+    /// <summary>The game took health from it. Every machine flashes by itself.</summary>
+    public void OnGameHurt()
+    {
+        _view.Flash();
+        SuspectNearest();
+    }
+
+    /// <summary>The game says it is dead. It is handed back once its death has been played.</summary>
+    public void OnGameDeath()
+    {
+        _monster.Log.LogInfo("Monster killed.");
+        _view.Flash();
+        _killed = true;
+        _killedByDamage = true;
+    }
+
+    // What the game does with its enemy. False = it has just been put away.
+    private bool TickBody(float deltaTime)
+    {
+        GameEnemyBody body = _body!;
+        if (body.MustGo)
+        {
+            _monster.Log.LogInfo("The game takes the monster out of the level for a while.");
+            body.Despawn();
+            return false;
+        }
+
+        body.Pose(_model, deltaTime);
+        if (_killed)
+        {
+            body.HoldStill();
+        }
+        else if (body.IsStunned)
+        {
+            if (_state != MonsterState.Stunned)
+            {
+                SuspectNearest();
+            }
+
+            _brain.Stun(StunRefresh);
+        }
+
+        _leaveRequested |= !IsEngaged() && body.ShouldMoveOn();
+        return true;
+    }
+
     // ---- senses -------------------------------------------------------------------------------------------------------
 
     private PlayerAvatar? ChooseTarget(out float? distance, out bool canSee)
@@ -261,7 +343,7 @@ internal sealed class MonsterController : MonoBehaviour
         _candidates.Clear();
         foreach (PlayerAvatar player in _players)
         {
-            Vector3 toPlayer = player.transform.position - transform.position;
+            Vector3 toPlayer = player.transform.position - Here;
             if (Mathf.Abs(toPlayer.y) <= MaxHeightDifference)
             {
                 toPlayer.y = 0f;
@@ -324,7 +406,7 @@ internal sealed class MonsterController : MonoBehaviour
             return true;
         }
 
-        Vector3 eye = transform.position + (Vector3.up * EyeHeight);
+        Vector3 eye = Here + (Vector3.up * EyeHeight);
         Vector3 toPlayer = PlayerSight.EyesOf(player) - eye;
         float angle = Vector3.Angle(Facing(), Vector3.ProjectOnPlane(toPlayer, Vector3.up));
         float factor = engaged
@@ -352,7 +434,7 @@ internal sealed class MonsterController : MonoBehaviour
             return;
         }
 
-        float distance = Vector3.Distance(position, transform.position);
+        float distance = Vector3.Distance(position, Here);
         if (distance > OwnNoiseRadius && distance <= radius * _config.HearingFactor.Value)
         {
             _noise = position;
@@ -362,7 +444,7 @@ internal sealed class MonsterController : MonoBehaviour
 
     private bool IsUnobserved()
     {
-        Vector3 body = transform.position + (Vector3.up * EyeHeight);
+        Vector3 body = Here + (Vector3.up * EyeHeight);
         return !_players.Any(p => Vector3.Distance(p.transform.position, body) <= WatchDistance
                                   && PlayerSight.IsClear(PlayerSight.EyesOf(p), body, _visionMask));
     }
@@ -377,7 +459,7 @@ internal sealed class MonsterController : MonoBehaviour
             return true;
         }
 
-        Vector3 delta = goal.Value - transform.position;
+        Vector3 delta = goal.Value - Here;
         delta.y = 0f;
         if (delta.magnitude <= ArriveDistance + 0.4f)
         {
@@ -409,16 +491,20 @@ internal sealed class MonsterController : MonoBehaviour
             return;
         }
 
-        // Being hit gives the attacker away: most likely the nearest player.
-        PlayerAvatar? attacker = _players.OrderBy(p => (p.transform.position - transform.position).sqrMagnitude).FirstOrDefault();
+        SuspectNearest();
+        _brain.Stun(hit.StunTime);
+    }
+
+    // Being hit or grabbed gives the attacker away: most likely the nearest player.
+    private void SuspectNearest()
+    {
+        PlayerAvatar? attacker = _players.OrderBy(p => (p.transform.position - Here).sqrMagnitude).FirstOrDefault();
         if (attacker != null)
         {
             _lastSeen = attacker.transform.position;
             _noise = _lastSeen;
             _heardNoise = true;
         }
-
-        _brain.Stun(hit.StunTime);
     }
 
     private void UpdateCorpse(float deltaTime)
@@ -435,6 +521,12 @@ internal sealed class MonsterController : MonoBehaviour
             return;
         }
 
+        if (_body != null)
+        {
+            _body.Despawn(); // drops the valuable too
+            return;
+        }
+
         if (_config.DropValuable.Value)
         {
             ValuableDrop.Spawn(_monster, transform.position + Vector3.up);
@@ -447,6 +539,14 @@ internal sealed class MonsterController : MonoBehaviour
 
     private void SetUpNavigation()
     {
+        if (_body != null)
+        {
+            _agent = _body.Agent;
+            _agent.stoppingDistance = 0.1f;
+            _agent.acceleration = 12f;
+            return;
+        }
+
         if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
         {
             _monster.Log.LogWarning("No NavMesh within 5 m of the spawn point: the monster moves in straight lines and stops at walls.");
@@ -606,6 +706,12 @@ internal sealed class MonsterController : MonoBehaviour
 
         _offMeshTimer = 0f;
         _agent.speed = tick.MoveSpeed;
+        if (_body != null)
+        {
+            _body.Walk(wantsToMove);
+            return wantsToMove && !PathFinished();
+        }
+
         if (!wantsToMove && !_agent.isStopped)
         {
             _agent.velocity = Vector3.zero;
@@ -653,8 +759,9 @@ internal sealed class MonsterController : MonoBehaviour
 
     private void RecoverIfStuck(bool moving, float deltaTime)
     {
-        float moved = Vector3.Distance(transform.position, _previousPosition);
-        _previousPosition = transform.position;
+        Vector3 here = Here;
+        float moved = Vector3.Distance(here, _previousPosition);
+        _previousPosition = here;
         if (_stuck.Tick(deltaTime, moving, moved))
         {
             // Forget the goal: the brain sees "at destination" and does something else.
@@ -742,12 +849,13 @@ internal sealed class MonsterController : MonoBehaviour
 
         Vector3 forward = Facing();
         int damage = _config.PunchDamage.Value;
-        MonsterFist.Strike(transform.position, forward, _config.Reach.Value, damage, _config.PunchForce.Value, _config.PunchTumbleTime.Value);
+        MonsterFist.Strike(Here, forward, _config.Reach.Value, damage, _config.PunchForce.Value, _config.PunchTumbleTime.Value,
+            _body != null ? _body.Enemy : null);
         Send(
             new MonsterMessage
             {
                 Kind = MessageKind.Punch,
-                Position = transform.position.ToPoint(),
+                Position = Here.ToPoint(),
                 Yaw = Quaternion.LookRotation(forward).eulerAngles.y,
                 Amount = _config.Reach.Value,
                 Damage = damage,
@@ -763,7 +871,7 @@ internal sealed class MonsterController : MonoBehaviour
         forward = forward.sqrMagnitude < 0.0001f ? Facing() : forward.normalized;
 
         // From the monster's hand height, a little in front of it; at the player's chest (their position is around the feet/waist).
-        Vector3 from = transform.position + (Vector3.up * _config.ThrowHeight.Value) + (forward * 0.6f);
+        Vector3 from = Here + (Vector3.up * _config.ThrowHeight.Value) + (forward * 0.6f);
         Vector3 to = target + (Vector3.up * 0.5f);
         float size = _config.ExplosionSize.Value;
         int damage = _config.DamageEnabled.Value ? _config.ExplosionDamage.Value : 0;
@@ -801,7 +909,7 @@ internal sealed class MonsterController : MonoBehaviour
             new MonsterMessage
             {
                 Kind = MessageKind.Snapshot,
-                Position = transform.position.ToPoint(),
+                Position = Here.ToPoint(),
                 Yaw = transform.eulerAngles.y,
                 State = tick.State,
                 Moving = moving,
@@ -825,7 +933,7 @@ internal sealed class MonsterController : MonoBehaviour
             _monster.Definition.Demand?.End(attacks: false);
         }
 
-        if (_id != 0)
+        if (_id != 0 && _body == null)
         {
             Send(new MonsterMessage { Kind = MessageKind.Despawn }, reliable: true);
         }

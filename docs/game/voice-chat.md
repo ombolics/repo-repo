@@ -1,7 +1,7 @@
 # Voice chat and the local microphone
 
 **Source and confidence.** Read from the IL of the installed game **0.5.0** (`Assembly-CSharp.dll`, `PhotonVoice.API.dll`),
-2026-12-23, for the Caroler (CustomEnemies). In our own words; nothing here was observed in a running game yet.
+2026-12-23, for the Caroler (ExoticEnemies). In our own words; nothing here was observed in a running game yet.
 
 - `PlayerVoiceChat.instance` is the local player's voice object. It owns a Photon Voice `Recorder` and, once Photon has created
   the stream, a private `localVoice` (`LocalVoiceAudioShort` or `LocalVoiceAudioFloat`).

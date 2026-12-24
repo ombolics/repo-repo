@@ -1,6 +1,7 @@
 // Copied into the bundle project by monster.py (Assets/Editor); not part of any mod.
 //   Unity.exe -batchmode -quit -projectPath <project> -logFile <log> -executeMethod BuildMonsterBundle.Run
 //             -monsterModel Assets/Monsters/<name>/<name>.glb -monsterBundle <name> -monsterReport <file.json>
+// With a script given to --prepare, its PrepareMonster.Run(model path) makes the assets to bundle: a prefab, then its clips.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -43,11 +44,16 @@ public static class BuildMonsterBundle
             string model = Argument("-monsterModel");
             string bundle = Argument("-monsterBundle");
             UseLegacyAnimations(model);
-            Report report = Inspect(model);
+            Type prepare = Type.GetType("PrepareMonster");
+            string[] assets = prepare == null
+                ? new[] { model }
+                : (string[])prepare.GetMethod("Run").Invoke(null, new object[] { model });
+            AssetDatabase.SaveAssets();
+            Report report = Inspect(assets);
 
             string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "AssetBundles");
             Directory.CreateDirectory(outDir);
-            var build = new AssetBundleBuild { assetBundleName = bundle, assetNames = new[] { model } };
+            var build = new AssetBundleBuild { assetBundleName = bundle, assetNames = assets };
             if (BuildPipeline.BuildAssetBundles(outDir, new[] { build }, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneWindows64) == null)
             {
                 throw new InvalidOperationException("BuildAssetBundles returned nothing; see the errors above.");
@@ -101,15 +107,16 @@ public static class BuildMonsterBundle
         importer.SaveAndReimport();
     }
 
-    private static Report Inspect(string path)
+    private static Report Inspect(string[] assets)
     {
+        string path = assets[0];
         var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (asset == null)
         {
             throw new InvalidOperationException($"{path} contains no model.");
         }
 
-        AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+        AnimationClip[] clips = assets.SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<AnimationClip>()
             .Where(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal)).ToArray();
         GameObject model = UnityEngine.Object.Instantiate(asset);
         Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);

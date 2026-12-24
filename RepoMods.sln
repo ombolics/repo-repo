@@ -25,11 +25,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Events.Core", "mods\Events.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Events.Core.Tests", "tests\Events.Core.Tests\Events.Core.Tests.csproj", "{827562AC-21DE-49A2-AC19-B14CA202C415}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomEnemies", "mods\CustomEnemies\CustomEnemies.csproj", "{522EB02A-6716-4295-8359-C863F8228B52}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExoticEnemies", "mods\ExoticEnemies\ExoticEnemies.csproj", "{522EB02A-6716-4295-8359-C863F8228B52}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomEnemies.Core", "mods\CustomEnemies.Core\CustomEnemies.Core.csproj", "{F4AFC94C-54BA-4228-A3B0-EA2DB4E6B1FC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExoticEnemies.Core", "mods\ExoticEnemies.Core\ExoticEnemies.Core.csproj", "{F4AFC94C-54BA-4228-A3B0-EA2DB4E6B1FC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomEnemies.Core.Tests", "tests\CustomEnemies.Core.Tests\CustomEnemies.Core.Tests.csproj", "{E49C518A-AFCC-4811-9074-0A29E94C4EFA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExoticEnemies.Core.Tests", "tests\ExoticEnemies.Core.Tests\ExoticEnemies.Core.Tests.csproj", "{E49C518A-AFCC-4811-9074-0A29E94C4EFA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonsterKit.Core", "mods\MonsterKit.Core\MonsterKit.Core.csproj", "{2F970282-748E-43AA-91C0-1F2E4931E633}"
 EndProject

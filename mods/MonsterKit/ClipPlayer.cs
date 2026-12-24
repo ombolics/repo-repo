@@ -93,6 +93,25 @@ internal sealed class ClipPlayer
         }
     }
 
+    /// <summary>Changes the speed of the clip that is playing, without restarting it.</summary>
+    public void SetSpeed(float speed)
+    {
+        _speed = Mathf.Max(0.01f, speed);
+        if (_clip == null)
+        {
+            return;
+        }
+
+        if (_clip.legacy && _animation != null)
+        {
+            _animation[_clip.name].speed = _speed;
+        }
+        else if (_graph.IsValid() && _playable.IsValid())
+        {
+            _playable.SetSpeed(_speed);
+        }
+    }
+
     /// <summary>Advances the clock and rewinds looping graph clips (a graph runs a clip once unless told otherwise).</summary>
     public void Tick(float deltaTime)
     {
