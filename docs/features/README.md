@@ -13,3 +13,4 @@ killed ideas stay here with the reason.
 | [BetterUtilities-prank-gun.md](BetterUtilities-prank-gun.md) | idea (steps 0-2), waiting for go / change / kill |
 | [BetterUtilities-popup-structures.md](BetterUtilities-popup-structures.md) | bridge and tower released in BetterUtilities 0.2.0 |
 | [Events-geyser.md](Events-geyser.md) | greybox prototype built (compiled, not play-tested), ticket #22 |
+| [DeathReplay-shop-screening.md](DeathReplay-shop-screening.md) | own deaths released in DeathReplay 0.1.0, sharing them is next |
